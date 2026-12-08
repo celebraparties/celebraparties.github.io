@@ -45,7 +45,7 @@ function c(v,n){v=String(v||'').toLowerCase();if(v.normalize)v=v.normalize('NFD'
 v=v.replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,n);return v||'x';}
 var pg=location.pathname.replace(/^[/]+/,'').replace(/[.]html$/,'').replace(/(^|[/])index$/,'').replace(/[/]+$/,'').replace(/[/]/g,'-')||'portada';
 var antes=null;try{antes=JSON.parse(S.getItem(K)||'null');}catch(e){}
-var src=g('utm_source');
+var src=g('utm_source')||g('o');
 if(src){if(antes&&antes.u)return;
 S.setItem(K,JSON.stringify({u:1,r:[c(src,30),c(g('utm_medium'),20),c(g('utm_campaign')||g('utm_content'),40),c(pg,80)].join('_')}));return;}
 if(antes)return;
