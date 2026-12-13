@@ -40,6 +40,7 @@
     var base = btn.getAttribute("href").replace("mi-cuenta.html", "");
     var s = sesion();
     if (s && s.nombre) {
+      document.querySelectorAll(".avisocuenta").forEach(function (x) { x.hidden = true; });
       var caja = document.createElement("div");
       caja.className = "cuentamenu";
       caja.innerHTML = '<button type="button" class="cuentanom" aria-expanded="false">&#128100; ' + esc(nombreCorto(s.nombre)) + " &#9662;</button>" +

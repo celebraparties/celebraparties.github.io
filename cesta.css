@@ -21,7 +21,13 @@
 .lazresp{margin:10px 0 0 86px}.lazresp textarea{width:100%;min-height:74px;padding:11px;border:2px solid #2a2a2a;border-radius:12px;font-size:16px;font-family:inherit;resize:vertical}.lazresp .btn{margin-top:8px}
 .cuentaform label{display:block;font-weight:700;margin-top:6px}.cuentacheck{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px;line-height:1.45;margin:12px 0}.cuentacheck input{flex:none;width:20px;height:20px;margin-top:1px}
 .clavefila{position:relative}.clavefila button{position:absolute;right:8px;top:50%;transform:translateY(-35%);border:0;background:none;text-decoration:underline;color:var(--muted);cursor:pointer;font-size:14px}
-.sr{position:absolute;left:-9999px}.cuentaok{padding:10px 12px;border-radius:10px;background:#e8f6ec;color:#155d2b;font-weight:700}.cuentalink{background:none;border:0;padding:0;font-size:15px;text-decoration:underline;color:inherit;cursor:pointer}
+.sr{position:absolute;left:-9999px}
+.cuentabtn{display:flex;flex-direction:column;align-items:center;gap:1px}.cuentabtn small{font-size:11px;font-weight:800;color:var(--ink,#2a2a2a)}
+.creacuenta{font-size:40px;margin:6px 0 4px}.yatienes{font-size:18px;margin:0 0 14px}.yatienes a{text-decoration:underline;color:var(--rojo)}
+.avisocuenta a{text-decoration:underline}
+.clubc{display:none}
+@media(max-width:480px){.clubbtn .clubl{display:none}.clubbtn .clubc{display:inline}header:has(.cuentabtn) .logo{white-space:nowrap}header:has(.cuentabtn) .clubbtn{padding:8px 11px;font-size:14px}.cuentabtn{margin-right:8px}}
+.cuentaok{padding:10px 12px;border-radius:10px;background:#e8f6ec;color:#155d2b;font-weight:700}.cuentalink{background:none;border:0;padding:0;font-size:15px;text-decoration:underline;color:inherit;cursor:pointer}
 .cuentapag{max-width:560px;padding-bottom:60px}.cuentapag .pagocampo{margin:6px 0 12px}.cuentapag form .btn{width:100%}
 .cuentademo{overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;background:#fff6d6;font-weight:700;font-size:14px}
 .cuentaped{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#fff}
