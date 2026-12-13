@@ -1,74 +1,184 @@
-// 13-dic (Armand, opción a): «Mi cuenta» sin contraseña. Correo -> código de 6 cifras -> «Hola, nombre» y sus compras.
-// La sesión (firmada por el servicio de pagos) se guarda en este navegador 30 días. Nunca se guarda el código.
+// 13-dic, «Mi cuenta» v2 (Armand por Decisiones): la cuenta es el Club Celebra, con nombre, correo y contraseña.
+// - En todas las páginas: si has entrado, arriba sale tu nombre (junto a la cesta y el Club) con un menú.
+// - club.html: crear la cuenta.   - mi-cuenta.html: entrar, «he olvidado mi contraseña», pedidos, datos y Lázaro.
+// La sesión (firmada por el servidor) se guarda en este navegador 30 días. La contraseña nunca se guarda aquí.
 (function () {
-  var CLAVE = "celebra_cuenta_v1";
-  if (!document.getElementById("cuentapag")) return;
+  var CLAVE = "celebra_cuenta_v2";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { var d = document.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML; };
   var euros = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
   var fecha = function (s) { return new Date(s * 1000).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }); };
-  var paso = function (id) { ["cuentacorreo", "cuentacodigo", "cuentacarga", "cuentadentro"].forEach(function (x) { $(x).hidden = x !== id; }); };
-  var error = function (id, txt) { var e = $(id); e.textContent = txt || ""; e.hidden = !txt; };
-  var api = function (ruta, metodo, cuerpo, token) {
-    var cab = { "Content-Type": "application/json" };
-    if (token) cab.Authorization = "Bearer " + token;
-    return window.CelebraCesta.api(ruta, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+  var sesion = function () { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { return null; } };
+  var guardar = function (d) { localStorage.setItem(CLAVE, JSON.stringify({ token: d.token, nombre: d.nombre })); };
+  var salir = function () { localStorage.removeItem(CLAVE); };
+  var nombreCorto = function (n) { return String(n || "").split(" ")[0]; };
+  var api = function (ruta, metodo, cuerpo) {
+    var cab = { "Content-Type": "application/json" }, s = sesion();
+    if (s && s.token) cab.Authorization = "Bearer " + s.token;
+    return fetch(window.CELEBRA_API + "/api/cuenta/" + ruta, { method: metodo, headers: cab, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._estado = r.status; return d; }); });
   };
-  var correo = "", reto = "";
+  var error = function (id, txt) { var e = $(id); if (!e) return; e.textContent = txt || ""; e.hidden = !txt; };
+  var enviar = function (form, fn) {
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      var b = form.querySelector("button[type=submit]"); b.disabled = true;
+      fn().then(function () { b.disabled = false; }, function () { b.disabled = false; });
+    };
+  };
+  // Web de prueba: el servidor no manda correos, devuelve el que mandaría y aquí se enseña.
+  var demo = function (id, c, enlace) {
+    var e = $(id); if (!e) return;
+    e.hidden = !c;
+    if (c) e.innerHTML = "<b>Web de prueba.</b> En la web real llegaría este correo a " + esc(c.para) + ":<br><i>«" + esc(c.asunto) + "»</i><br>" + esc(c.texto) +
+      (enlace ? '<br><a href="' + esc(enlace) + '">Abrir el enlace</a>' : "");
+  };
 
-  function cargar() {
-    var token = localStorage.getItem(CLAVE);
-    if (!token) { paso("cuentacorreo"); return; }
-    paso("cuentacarga");
-    api("/api/cuenta/pedidos", "GET", null, token).then(function (d) {
-      if (d._estado === 401) { localStorage.removeItem(CLAVE); paso("cuentacorreo"); return; }
-      if (d._estado !== 200) throw new Error(d.error);
-      $("cuentahola").textContent = d.nombre ? "Hola, " + d.nombre : "Hola";
-      $("cuentaquien").textContent = "Has entrado con " + d.correo + ".";
-      var lista = d.pedidos || [];
-      $("cuentanada").hidden = lista.length > 0;
-      $("cuentapedidos").innerHTML = lista.map(function (p) {
-        return '<div class="cuentaped"><div class="cpcab"><span>' + esc(fecha(p.fecha)) + '</span><b>' + euros(p.total) + "</b></div>" +
-          "<ul>" + p.productos.map(function (x) { return "<li>" + (x.cantidad > 1 ? x.cantidad + " × " : "") + esc(x.nombre) + "</li>"; }).join("") + "</ul>" +
-          '<div class="cppie"><span class="cpok">&#10004; Pagado</span>' + (p.descuento ? "<span>Ahorro con código: " + euros(p.descuento) + "</span>" : "") +
-          "<span>Pedido " + esc(p.ref) + "</span></div></div>";
-      }).join("");
-      paso("cuentadentro");
-    }).catch(function () {
-      paso("cuentacorreo");
-      error("cuentaerr1", "No hemos podido cargar tus pedidos. Prueba de nuevo en un momento.");
+  // ---------- Cabecera: tu nombre y el menú ----------
+  var btn = document.querySelector(".cuentabtn");
+  if (btn) {
+    var base = btn.getAttribute("href").replace("mi-cuenta.html", "");
+    var s = sesion();
+    if (s && s.nombre) {
+      var caja = document.createElement("div");
+      caja.className = "cuentamenu";
+      caja.innerHTML = '<button type="button" class="cuentanom" aria-expanded="false">&#128100; ' + esc(nombreCorto(s.nombre)) + " &#9662;</button>" +
+        '<div class="cuentalista" hidden><a href="' + base + 'mi-cuenta.html#pedidos">Mis pedidos</a><a href="' + base + 'mi-cuenta.html#datos">Mis datos</a>' +
+        '<button type="button" class="cuentafuera">Cerrar sesión</button></div>';
+      btn.replaceWith(caja);
+      var lista = caja.querySelector(".cuentalista"), nom = caja.querySelector(".cuentanom");
+      nom.onclick = function (ev) { ev.stopPropagation(); lista.hidden = !lista.hidden; nom.setAttribute("aria-expanded", String(!lista.hidden)); };
+      document.addEventListener("click", function () { lista.hidden = true; nom.setAttribute("aria-expanded", "false"); });
+      caja.querySelector(".cuentafuera").onclick = function () { salir(); location.href = base + "mi-cuenta.html"; };
+    }
+  }
+
+  // ---------- club.html: crear la cuenta ----------
+  var alta = $("altaform");
+  if (alta) {
+    if (sesion()) { alta.hidden = true; $("altaya").hidden = false; }
+    $("altaver").onclick = function () { var c = $("altaclave"); c.type = c.type === "password" ? "text" : "password"; this.textContent = c.type === "password" ? "Ver" : "Ocultar"; };
+    enviar(alta, function () {
+      error("altaerr");
+      return api("alta", "POST", { nombre: alta.nombre.value, correo: alta.correo.value, clave: alta.clave.value,
+        privacidad: alta.privacidad.checked, ofertas: alta.ofertas.checked }).then(function (d) {
+        if (d._estado !== 200) {
+          error("altaerr", d.error || "No hemos podido crear la cuenta. Prueba de nuevo.");
+          $("altaentrar").hidden = !d.ya_existe;
+          return;
+        }
+        guardar(d);
+        alta.hidden = true;
+        $("altahecho").hidden = false;
+        $("altanom").textContent = nombreCorto(d.nombre);
+        demo("altademo", d.correo_prueba);
+      });
     });
   }
 
-  $("cuentaform1").onsubmit = function (ev) {
-    ev.preventDefault();
-    error("cuentaerr1");
-    var b = this.querySelector("button"); b.disabled = true;
-    correo = $("cuentamail").value.trim();
-    api("/api/cuenta/codigo", "POST", { correo: correo }).then(function (d) {
-      if (d._estado !== 200) throw new Error(d.error || "No hemos podido mandarte el código.");
-      reto = d.reto;
-      $("cuentaa").textContent = correo;
-      $("cuentademo").hidden = !d.codigo_prueba;
-      if (d.codigo_prueba) $("cuentademo").textContent = "Web de prueba: tu código es " + d.codigo_prueba + " (en la web real llega por correo).";
-      paso("cuentacodigo");
-      $("cuentacod").value = ""; $("cuentacod").focus();
-    }).catch(function (e) { error("cuentaerr1", e.message); }).then(function () { b.disabled = false; });
+  // ---------- mi-cuenta.html ----------
+  if (!$("cuentapag")) return;
+  var VISTAS = ["vcarga", "ventrar", "volvido", "vnueva", "vdentro"];
+  var ver = function (id) { VISTAS.forEach(function (x) { $(x).hidden = x !== id; }); window.scrollTo(0, 0); };
+  var pestana = function (p) {
+    ["pedidos", "datos"].forEach(function (x) {
+      $("t" + x).classList.toggle("activa", x === p); $("p" + x).hidden = x !== p;
+    });
   };
+  $("tpedidos").onclick = function () { pestana("pedidos"); history.replaceState(null, "", "#pedidos"); };
+  $("tdatos").onclick = function () { pestana("datos"); history.replaceState(null, "", "#datos"); };
 
-  $("cuentaform2").onsubmit = function (ev) {
-    ev.preventDefault();
-    error("cuentaerr2");
-    var b = this.querySelector("button"); b.disabled = true;
-    api("/api/cuenta/entrar", "POST", { correo: correo, reto: reto, codigo: $("cuentacod").value }).then(function (d) {
-      if (d._estado !== 200 || !d.token) throw new Error(d.error || "El código no es correcto.");
-      localStorage.setItem(CLAVE, d.token);
-      cargar();
-    }).catch(function (e) { error("cuentaerr2", e.message); }).then(function () { b.disabled = false; });
-  };
+  function bocadillo(d) {
+    var n = nombreCorto(d.nombre);
+    $("lazresp").hidden = true;
+    if (d.pregunta) {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! ¿Qué tal <b>" + esc(d.pregunta.corto) + "</b>? Cuéntame, que me hace ilusión saberlo.";
+      $("lazresp").hidden = false;
+      $("lazresp").dataset.producto = d.pregunta.producto;
+      $("lazcaja").value = "";
+    } else if (d.pedidos.length) {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí. Aquí tienes tus pedidos y tus datos.";
+    } else {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Aquí tendrás tus pedidos y tus datos. Cuando compres algo, te preguntaré qué tal.";
+    }
+  }
 
-  $("cuentaotro").onclick = function () { error("cuentaerr2"); paso("cuentacorreo"); };
-  $("cuentasalir").onclick = function () { localStorage.removeItem(CLAVE); $("cuentamail").value = ""; paso("cuentacorreo"); };
+  function pintarPedidos(lista) {
+    $("cuentanada").hidden = lista.length > 0;
+    $("cuentapedidos").innerHTML = lista.map(function (p) {
+      return '<div class="cuentaped"><div class="cpcab"><span>' + esc(fecha(p.fecha)) + "</span><b>" + euros(p.total) + "</b></div><ul>" +
+        p.productos.map(function (x) { return "<li>" + (x.cantidad > 1 ? x.cantidad + " × " : "") + esc(x.nombre) + "</li>"; }).join("") +
+        '</ul><div class="cppie"><span class="cpok">&#10004; Pagado</span>' + (p.descuento ? "<span>Ahorro con CLUB10: " + euros(p.descuento) + "</span>" : "") +
+        "<span>Pedido " + esc(p.ref) + "</span></div></div>";
+    }).join("");
+  }
+
+  function cargar() {
+    var m = /#nueva=([\w.-]+)/.exec(location.hash);
+    if (m) { $("nuevaform").dataset.token = m[1]; ver("vnueva"); return; }
+    if (!sesion()) { ver("ventrar"); return; }
+    ver("vcarga");
+    api("yo", "GET").then(function (d) {
+      if (d._estado === 401) { salir(); ver("ventrar"); return; }
+      if (d._estado !== 200) throw new Error();
+      guardar({ token: sesion().token, nombre: d.nombre });
+      bocadillo(d);
+      pintarPedidos(d.pedidos || []);
+      $("datnombre").value = d.nombre; $("datcorreo").textContent = d.correo; $("datofertas").checked = !!d.ofertas;
+      pestana(location.hash === "#datos" ? "datos" : "pedidos");
+      ver("vdentro");
+    }).catch(function () { ver("ventrar"); error("entrarerr", "No hemos podido cargar tu cuenta. Prueba de nuevo en un momento."); });
+  }
+
+  enviar($("entrarform"), function () {
+    error("entrarerr");
+    return api("entrar", "POST", { correo: $("entcorreo").value, clave: $("entclave").value }).then(function (d) {
+      if (d._estado !== 200) { error("entrarerr", d.error || "No hemos podido entrar."); return; }
+      guardar(d); location.hash = ""; location.reload();
+    });
+  });
+  $("irolvido").onclick = function () { error("olvidoerr"); $("olvidook").hidden = true; $("olvcorreo").value = $("entcorreo").value; ver("volvido"); };
+  $("volverentrar").onclick = function () { ver("ventrar"); };
+  enviar($("olvidoform"), function () {
+    error("olvidoerr");
+    return api("olvido", "POST", { correo: $("olvcorreo").value }).then(function (d) {
+      if (d._estado !== 200) { error("olvidoerr", d.error || "No hemos podido mandarlo."); return; }
+      $("olvidook").hidden = false; $("olvidook").textContent = d.mensaje;
+      demo("olvidodemo", d.correo_prueba, d.enlace_prueba);
+    });
+  });
+  enviar($("nuevaform"), function () {
+    error("nuevaerr");
+    if ($("nueva1").value !== $("nueva2").value) { error("nuevaerr", "Las dos contraseñas no coinciden."); return Promise.resolve(); }
+    return api("nueva-clave", "POST", { token: $("nuevaform").dataset.token, clave: $("nueva1").value }).then(function (d) {
+      if (d._estado !== 200) { error("nuevaerr", d.error || "No hemos podido cambiarla."); return; }
+      guardar(d); history.replaceState(null, "", location.pathname); location.reload();
+    });
+  });
+  enviar($("lazresp"), function () {
+    var texto = $("lazcaja").value.trim();
+    if (!texto) return Promise.resolve();
+    return api("respuesta", "POST", { producto: $("lazresp").dataset.producto, texto: texto }).then(function (d) {
+      if (d._estado !== 200) return;
+      $("lazresp").hidden = true;
+      $("laztxt").innerHTML = "¡Gracias, " + esc(nombreCorto(sesion().nombre)) + "! Se lo cuento al equipo, que le hace mucha ilusión.";
+    });
+  });
+  enviar($("datosform"), function () {
+    error("datoserr"); $("datosok").hidden = true;
+    return api("datos", "POST", { nombre: $("datnombre").value, ofertas: $("datofertas").checked }).then(function (d) {
+      if (d._estado !== 200) { error("datoserr", d.error); return; }
+      guardar(d); $("datosok").hidden = false;
+    });
+  });
+  enviar($("claveform"), function () {
+    error("claveerr"); $("claveok").hidden = true;
+    return api("datos", "POST", { actual: $("clvactual").value, nueva: $("clvnueva").value }).then(function (d) {
+      if (d._estado !== 200) { error("claveerr", d.error); return; }
+      guardar(d); $("claveok").hidden = false; $("clvactual").value = ""; $("clvnueva").value = "";
+    });
+  });
+  $("cuentasalir").onclick = function () { salir(); location.href = "mi-cuenta.html"; };
+  window.addEventListener("hashchange", function () { if (/#nueva=/.test(location.hash)) cargar(); });
   cargar();
 })();
