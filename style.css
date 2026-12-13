@@ -174,6 +174,13 @@ section[id]{padding-top:18px}
 .pagobloque{margin:0 0 22px}.pagobloque h2{font-size:19px;margin:0 0 10px}.pagocampo{width:100%;padding:12px;border:1px solid #e0e0e0;border-radius:10px;font-size:16px;margin-top:10px}.pagofila{display:flex;gap:8px}.pagofila button{white-space:nowrap}.pagoerr{padding:12px;border-radius:10px;background:#fdecef;color:#8c0b20;font-weight:700;margin:10px 0}
 #pagobarra{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}#pagobarra b{font-size:20px}#pagobtn{flex:1;max-width:320px;background:var(--rojo);color:#fff}#pagobtn:disabled{opacity:.5}
 #fun.oculto{display:none}[hidden]{display:none!important}
+.cuentabtn{margin-left:auto;margin-right:12px;font-size:21px;line-height:1;text-decoration:none}.cuentabtn+.cestabtn{margin-left:0}
+.cuentapag{max-width:560px;padding-bottom:60px}.cuentapag .pagocampo{margin:6px 0 12px}.cuentapag form .btn{width:100%}
+.cuentademo{padding:10px 12px;border-radius:10px;background:#fff6d6;font-weight:700;font-size:14px}
+.cuentaped{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#fff}
+.cpcab{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--muted)}.cpcab b{font-size:19px;color:var(--ink,#2a2a2a)}
+.cuentaped ul{margin:10px 0;padding-left:20px;line-height:1.5}.cppie{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}.cpok{color:var(--verde);font-weight:800}
+.cuentasalir{background:none;border:0;padding:0;font-size:14px;text-decoration:underline;color:var(--muted);cursor:pointer}
 
 .chips a.sec-gamer,.chips a.sec-gamer:nth-child(n){background:linear-gradient(90deg,#6b21a8,#c8102e)!important;color:#fff!important;border-color:#7e22ce!important}
 .sec-tile.sec-gamer{color:#6b21a8}
