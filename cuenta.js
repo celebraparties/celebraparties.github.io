@@ -39,8 +39,9 @@
   if (document.querySelector(".plazastxt,.plazasmini")) {
     api("plazas", "GET").then(function (d) {
       if (d._estado !== 200) return;
-      var largo = d.quedan > 0 ? "Quedan <b>" + fmt(d.quedan) + "</b> plazas de socio fundador." : "Ya están cogidas las " + fmt(d.limite) + " plazas de socio fundador.";
-      var corto = d.quedan > 0 ? "Quedan " + fmt(d.quedan) + " plazas." : "Ya no quedan plazas de fundador.";
+      // 13-dic (Armand): el número no se enseña («da inseguridad si está a cero»); solo cuando quedan menos de 100
+      if (d.quedan == null || d.quedan <= 0) return;
+      var largo = "Quedan <b>" + fmt(d.quedan) + "</b> plazas.", corto = "Quedan " + fmt(d.quedan) + " plazas.";
       document.querySelectorAll(".plazastxt").forEach(function (x) { x.innerHTML = largo; });
       document.querySelectorAll(".plazasmini").forEach(function (x) { x.textContent = corto; });
     }).catch(function () {});
@@ -89,7 +90,7 @@
         cabecera();
         $("altahecho").scrollIntoView({ block: "start" });
         $("altanom").textContent = nombreCorto(d.nombre);
-        if (d.codigo) { $("altacod").hidden = false; $("altanum").textContent = fmt(d.num); $("altacodigo").textContent = d.codigo; }
+        if (d.codigo) { $("altacod").hidden = false; $("altacodigo").textContent = d.codigo; }
         demo("altademo", d.correo_prueba);
       });
     });
@@ -144,7 +145,7 @@
       bocadillo(d);
       var so = d.socio || {};
       $("cuentasocio").hidden = !so.codigo;
-      if (so.codigo) $("cuentasocio").innerHTML = "<b>&#11088; Socio fundador nº " + fmt(so.num) + "</b>Tu código del 10&nbsp;% para siempre: <b style=\"display:inline;color:var(--rojo);letter-spacing:1px\">" + esc(so.codigo) + "</b>";
+      if (so.codigo) $("cuentasocio").innerHTML = "<b>&#11088; Socio fundador</b>Tu código del 10&nbsp;% para siempre: <b style=\"display:inline;color:var(--rojo);letter-spacing:1px\">" + esc(so.codigo) + "</b>";
       pintarPedidos(d.pedidos || []);
       $("datnombre").value = d.nombre; $("datcorreo").textContent = d.correo; $("datofertas").checked = !!d.ofertas;
       pestana(location.hash === "#datos" ? "datos" : "pedidos");
