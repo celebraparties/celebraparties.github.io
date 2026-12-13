@@ -6,7 +6,7 @@
   };
   if (!sesion) { mostrar("pedmal"); return; }
   try {
-    var r = await fetch(API + "/api/estado-pago?sesion=" + encodeURIComponent(sesion)), d = await r.json();
+    var r = await window.CelebraCesta.api("/api/estado-pago?sesion=" + encodeURIComponent(sesion), {}), d = await r.json();
     if (!r.ok) throw new Error();
     if (d.pagado) {
       window.CelebraCesta.guardar([]);

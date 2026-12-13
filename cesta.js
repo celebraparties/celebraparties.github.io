@@ -24,7 +24,29 @@
     pintarContador();
     return ok;
   }
-  window.CelebraCesta = { leer: leer, guardar: guardar, anadir: anadir, pintarContador: pintarContador, MAX_UNIDADES: MAX_UNIDADES };
+  // 13-dic: el servicio de pagos principal está en Cloudflare, que Movistar bloquea en horario de LaLiga.
+  // Si no contesta en 6 s (o falla la red), se usa el de respaldo en Netlify. Un error de la cesta (400) no cambia de servicio.
+  function api(ruta, opciones) {
+    var servicios = [window.CELEBRA_API].concat(window.CELEBRA_API_RESPALDO ? [window.CELEBRA_API_RESPALDO] : []);
+    var intento = function (i) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var reloj = ctl && i < servicios.length - 1 ? setTimeout(function () { ctl.abort(); }, 6000) : null;
+      var op = {};
+      for (var k in opciones) op[k] = opciones[k];
+      if (ctl) op.signal = ctl.signal;
+      return fetch(servicios[i] + ruta, op).then(function (r) {
+        if (reloj) clearTimeout(reloj);
+        if (r.status >= 500 && i < servicios.length - 1) return intento(i + 1);
+        return r;
+      }, function (e) {
+        if (reloj) clearTimeout(reloj);
+        if (i < servicios.length - 1) return intento(i + 1);
+        throw e;
+      });
+    };
+    return intento(0);
+  }
+  window.CelebraCesta = { leer: leer, guardar: guardar, anadir: anadir, pintarContador: pintarContador, MAX_UNIDADES: MAX_UNIDADES, api: api };
 
   // Ficha de producto
   var boton = document.getElementById("addcesta");
@@ -124,12 +146,11 @@
         boton.disabled = false;
         boton.textContent = "Ir a pagar";
       };
-      fetch(window.CELEBRA_API + "/api/crear-pago", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen }),
-      }).then(function (r) {
-        return r.json().then(function (d) { if (!r.ok || !d.url) throw new Error(d.error || ""); location.href = d.url; });
-      }).catch(function (e) { fallo(e && e.message && !/fetch|JSON|network/i.test(e.message) ? e.message : ""); });
+      var cuerpo = JSON.stringify({ lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen });
+      window.CelebraCesta.api("/api/crear-pago", { method: "POST", headers: { "Content-Type": "application/json" }, body: cuerpo })
+        .then(function (r) {
+          return r.json().then(function (d) { if (!r.ok || !d.url) throw new Error(d.error || ""); location.href = d.url; });
+        }).catch(function (e) { fallo(e && e.message && !/fetch|JSON|network|abort|tiempo/i.test(e.message) ? e.message : ""); });
     });
     pintar();
   }
