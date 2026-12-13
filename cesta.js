@@ -112,8 +112,24 @@
         error.textContent = "Para comprar un PDF, marca la casilla de entrega inmediata.";
         return;
       }
-      try { sessionStorage.setItem("celebra_acepta_pdf", pdf.hidden ? "" : "si"); } catch (e) {}
-      location.href = "pago.html";
+      // 12-dic: el Worker de pagos prepara el pago con toda la cesta y se va a la página de pago de Stripe
+      var boton = this, origen = "";
+      try { origen = (JSON.parse(sessionStorage.getItem("celebra_origen") || "null") || {}).r || ""; } catch (e) {}
+      error.hidden = true;
+      boton.disabled = true;
+      boton.textContent = "Preparando el pago…";
+      var fallo = function (t) {
+        error.hidden = false;
+        error.textContent = (t || "No hemos podido preparar el pago.") + " No se ha cobrado nada. Si sigue fallando, usa «Comprar ahora» en cada producto.";
+        boton.disabled = false;
+        boton.textContent = "Ir a pagar";
+      };
+      fetch(window.CELEBRA_API + "/api/crear-pago", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen }),
+      }).then(function (r) {
+        return r.json().then(function (d) { if (!r.ok || !d.url) throw new Error(d.error || ""); location.href = d.url; });
+      }).catch(function (e) { fallo(e && e.message && !/fetch|JSON|network/i.test(e.message) ? e.message : ""); });
     });
     pintar();
   }
