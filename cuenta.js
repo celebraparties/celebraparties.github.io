@@ -34,7 +34,20 @@
       (enlace ? '<br><a href="' + esc(enlace) + '">Abrir el enlace</a>' : "");
   };
 
+  // ---------- Plazas de socio fundador: contador real (13-dic, «los 1.000 primeros socios») ----------
+  var fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+  if (document.querySelector(".plazastxt,.plazasmini")) {
+    api("plazas", "GET").then(function (d) {
+      if (d._estado !== 200) return;
+      var largo = d.quedan > 0 ? "Quedan <b>" + fmt(d.quedan) + "</b> plazas de socio fundador." : "Ya están cogidas las " + fmt(d.limite) + " plazas de socio fundador.";
+      var corto = d.quedan > 0 ? "Quedan " + fmt(d.quedan) + " plazas." : "Ya no quedan plazas de fundador.";
+      document.querySelectorAll(".plazastxt").forEach(function (x) { x.innerHTML = largo; });
+      document.querySelectorAll(".plazasmini").forEach(function (x) { x.textContent = corto; });
+    }).catch(function () {});
+  }
+
   // ---------- Cabecera: tu nombre y el menú ----------
+  function cabecera() {
   var btn = document.querySelector(".cuentabtn");
   if (btn) {
     var base = btn.getAttribute("href").replace("mi-cuenta.html", "");
@@ -53,6 +66,8 @@
       caja.querySelector(".cuentafuera").onclick = function () { salir(); location.href = base + "mi-cuenta.html"; };
     }
   }
+  }
+  cabecera();
 
   // ---------- club.html: crear la cuenta ----------
   var alta = $("altaform");
@@ -62,7 +77,7 @@
     enviar(alta, function () {
       error("altaerr");
       return api("alta", "POST", { nombre: alta.nombre.value, correo: alta.correo.value, clave: alta.clave.value,
-        privacidad: alta.privacidad.checked, ofertas: alta.ofertas.checked }).then(function (d) {
+        privacidad: true, ofertas: alta.ofertas.checked }).then(function (d) {
         if (d._estado !== 200) {
           error("altaerr", d.error || "No hemos podido crear la cuenta. Prueba de nuevo.");
           $("altaentrar").hidden = !d.ya_existe;
@@ -71,7 +86,10 @@
         guardar(d);
         alta.hidden = true;
         $("altahecho").hidden = false;
+        cabecera();
+        $("altahecho").scrollIntoView({ block: "start" });
         $("altanom").textContent = nombreCorto(d.nombre);
+        if (d.codigo) { $("altacod").hidden = false; $("altanum").textContent = fmt(d.num); $("altacodigo").textContent = d.codigo; }
         demo("altademo", d.correo_prueba);
       });
     });
@@ -109,7 +127,7 @@
     $("cuentapedidos").innerHTML = lista.map(function (p) {
       return '<div class="cuentaped"><div class="cpcab"><span>' + esc(fecha(p.fecha)) + "</span><b>" + euros(p.total) + "</b></div><ul>" +
         p.productos.map(function (x) { return "<li>" + (x.cantidad > 1 ? x.cantidad + " × " : "") + esc(x.nombre) + "</li>"; }).join("") +
-        '</ul><div class="cppie"><span class="cpok">&#10004; Pagado</span>' + (p.descuento ? "<span>Ahorro con CLUB10: " + euros(p.descuento) + "</span>" : "") +
+        '</ul><div class="cppie"><span class="cpok">&#10004; Pagado</span>' + (p.descuento ? "<span>Ahorro con tu código: " + euros(p.descuento) + "</span>" : "") +
         "<span>Pedido " + esc(p.ref) + "</span></div></div>";
     }).join("");
   }
@@ -124,6 +142,9 @@
       if (d._estado !== 200) throw new Error();
       guardar({ token: sesion().token, nombre: d.nombre });
       bocadillo(d);
+      var so = d.socio || {};
+      $("cuentasocio").hidden = !so.codigo;
+      if (so.codigo) $("cuentasocio").innerHTML = "<b>&#11088; Socio fundador nº " + fmt(so.num) + "</b>Tu código del 10&nbsp;% para siempre: <b style=\"display:inline;color:var(--rojo);letter-spacing:1px\">" + esc(so.codigo) + "</b>";
       pintarPedidos(d.pedidos || []);
       $("datnombre").value = d.nombre; $("datcorreo").textContent = d.correo; $("datofertas").checked = !!d.ofertas;
       pestana(location.hash === "#datos" ? "datos" : "pedidos");
