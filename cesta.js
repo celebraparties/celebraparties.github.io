@@ -108,7 +108,14 @@
           '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Añadir una unidad">+</button><button type="button" class="qt" data-i="' + i +
           '" data-q="1">Quitar</button></div></div><b class="sub">' + euros(sub) + "</b></div>";
       }).join("");
-      document.getElementById("cestatotal").textContent = euros(total);
+      // 13-dic: socio fundador con la sesión iniciada -> el 10 % se ve aquí antes de pagar (y el servidor lo pone en Stripe)
+      var so = null; try { so = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
+      var excl = l.some(function (x) { return window.CESTA_DATOS[x.slug].sin_codigo; });
+      var dto = so && so.fundador && so.token && !excl ? Math.round(total * 0.1) : 0;
+      var cs = document.getElementById("cestasocio"), nota = document.getElementById("cestasocionota");
+      if (cs) { cs.hidden = !dto; document.getElementById("cestasociodto").textContent = "\u2212" + euros(dto); }
+      if (nota) { nota.hidden = !(so && so.fundador && excl); nota.textContent = "Tu 10 % de socio no se puede aplicar porque la cesta lleva un producto sin descuento."; }
+      document.getElementById("cestatotal").textContent = euros(total - dto);
       document.getElementById("cestapdf").hidden = !hayPdf;
       document.getElementById("cestaenvio").hidden = !hayFisico;
       pintarContador();
@@ -147,9 +154,19 @@
         boton.textContent = "Ir a pagar";
       };
       var cuerpo = JSON.stringify({ lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen });
-      window.CelebraCesta.api("/api/crear-pago", { method: "POST", headers: { "Content-Type": "application/json" }, body: cuerpo })
+      var so = null; try { so = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
+      var cab = { "Content-Type": "application/json" }, socio = !!(so && so.fundador && so.token && !document.getElementById("cestasocio").hidden);
+      if (so && so.token) cab.Authorization = "Bearer " + so.token;
+      window.CelebraCesta.api("/api/crear-pago", { method: "POST", headers: cab, body: cuerpo })
         .then(function (r) {
-          return r.json().then(function (d) { if (!r.ok || !d.url) throw new Error(d.error || ""); location.href = d.url; });
+          return r.json().then(function (d) {
+            if (!r.ok || !d.url) throw new Error(d.error || "");
+            // Si el 10 % no ha podido ir puesto (servicio de respaldo o sesión caducada), se dice antes de pagar
+            if (socio && !d.descuento && !confirm("Ahora mismo no podemos ponerte el 10 % de socio. ¿Quieres pagar sin el descuento? (Si no, espera unos minutos y vuelve a intentarlo.)")) {
+              boton.disabled = false; boton.textContent = "Ir a pagar"; return;
+            }
+            location.href = d.url;
+          });
         }).catch(function (e) { fallo(e && e.message && !/fetch|JSON|network|abort|tiempo/i.test(e.message) ? e.message : ""); });
     });
     pintar();

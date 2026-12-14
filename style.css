@@ -190,6 +190,8 @@ section[id]{padding-top:18px}
 .cuentabtn{display:flex;flex-direction:column;align-items:center;gap:1px}.cuentabtn small{font-size:11px;font-weight:800;color:var(--ink,#2a2a2a)}
 .creacuenta{font-size:40px;margin:6px 0 4px}.yatienes{font-size:18px;margin:0 0 14px}.yatienes a{text-decoration:underline;color:var(--rojo)}
 .avisocuenta a{text-decoration:underline}
+.lema{font-size:20px;font-weight:700;margin:4px 0 6px}.fundalinea{font-size:15px;color:var(--muted);margin:0 0 16px}
+.cestasocio{color:#155d2b;font-size:17px}
 .fundadores{display:block;padding:12px 14px;border-radius:12px;background:#fff6d6;border:2px solid #e8c25a;margin:0 0 16px;font-size:16px}.fundadores b{display:block;font-size:18px}.plazastxt b{display:inline;font-size:inherit;color:var(--rojo)}
 .clubc{display:none}
 @media(max-width:480px){.clubbtn .clubl{display:none}.clubbtn .clubc{display:inline}header:has(.cuentabtn) .logo{white-space:nowrap}header:has(.cuentabtn) .clubbtn{padding:8px 11px;font-size:14px}.cuentabtn{margin-right:8px}}

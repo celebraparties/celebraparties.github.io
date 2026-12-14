@@ -9,7 +9,7 @@
   var euros = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
   var fecha = function (s) { return new Date(s * 1000).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }); };
   var sesion = function () { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { return null; } };
-  var guardar = function (d) { localStorage.setItem(CLAVE, JSON.stringify({ token: d.token, nombre: d.nombre })); };
+  var guardar = function (d) { localStorage.setItem(CLAVE, JSON.stringify({ token: d.token, nombre: d.nombre, fundador: !!d.fundador })); };
   var salir = function () { localStorage.removeItem(CLAVE); };
   var nombreCorto = function (n) { return String(n || "").split(" ")[0]; };
   var api = function (ruta, metodo, cuerpo) {
@@ -70,6 +70,20 @@
   }
   cabecera();
 
+  // ---------- Socio fundador con sesión: «Comprar ahora» pasa por la cesta, donde se pone el 10 % ----------
+  var add = $("addcesta");
+  if (add) {
+    document.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-link]"), s = sesion();
+      if (!b || !s || !s.fundador) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      add.click();
+      var aviso = $("cestaaviso");
+      if (aviso && /bien/.test(aviso.className)) location.href = add.dataset.base + "cesta.html";
+      else if (aviso) aviso.scrollIntoView({ block: "center" });
+    }, true);
+  }
+
   // ---------- club.html: crear la cuenta ----------
   var alta = $("altaform");
   if (alta) {
@@ -90,7 +104,7 @@
         cabecera();
         $("altahecho").scrollIntoView({ block: "start" });
         $("altanom").textContent = nombreCorto(d.nombre);
-        if (d.codigo) { $("altacod").hidden = false; $("altacodigo").textContent = d.codigo; }
+        if (d.fundador) $("altacod").hidden = false;
         demo("altademo", d.correo_prueba);
       });
     });
@@ -128,7 +142,7 @@
     $("cuentapedidos").innerHTML = lista.map(function (p) {
       return '<div class="cuentaped"><div class="cpcab"><span>' + esc(fecha(p.fecha)) + "</span><b>" + euros(p.total) + "</b></div><ul>" +
         p.productos.map(function (x) { return "<li>" + (x.cantidad > 1 ? x.cantidad + " × " : "") + esc(x.nombre) + "</li>"; }).join("") +
-        '</ul><div class="cppie"><span class="cpok">&#10004; Pagado</span>' + (p.descuento ? "<span>Ahorro con tu código: " + euros(p.descuento) + "</span>" : "") +
+        '</ul><div class="cppie"><span class="cpok">&#10004; Pagado</span>' + (p.descuento ? "<span>Ahorro: " + euros(p.descuento) + "</span>" : "") +
         "<span>Pedido " + esc(p.ref) + "</span></div></div>";
     }).join("");
   }
@@ -141,11 +155,11 @@
     api("yo", "GET").then(function (d) {
       if (d._estado === 401) { salir(); ver("ventrar"); return; }
       if (d._estado !== 200) throw new Error();
-      guardar({ token: sesion().token, nombre: d.nombre });
+      guardar({ token: sesion().token, nombre: d.nombre, fundador: (d.socio || {}).fundador });
       bocadillo(d);
       var so = d.socio || {};
-      $("cuentasocio").hidden = !so.codigo;
-      if (so.codigo) $("cuentasocio").innerHTML = "<b>&#11088; Socio fundador</b>Tu código del 10&nbsp;% para siempre: <b style=\"display:inline;color:var(--rojo);letter-spacing:1px\">" + esc(so.codigo) + "</b>";
+      $("cuentasocio").hidden = !so.fundador;
+      if (so.fundador) $("cuentasocio").innerHTML = "<b>&#11088; Socio: 10&nbsp;% para siempre</b>Se descuenta solo en la cesta.";
       pintarPedidos(d.pedidos || []);
       $("datnombre").value = d.nombre; $("datcorreo").textContent = d.correo; $("datofertas").checked = !!d.ofertas;
       pestana(location.hash === "#datos" ? "datos" : "pedidos");
