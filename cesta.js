@@ -86,6 +86,8 @@
     }
     var euros = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
     var esc = function (t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
+    // 15-dic: con la sesión iniciada, el servidor dice qué descuento toca, el correo y la dirección guardada (ben)
+    var ben = null, conCuenta = document.getElementById("cestacuenta");
     var pintar = function () {
       // Lo que ya no se vende se quita y se avisa
       var todo = leer(), l = todo.filter(function (x) { return window.CESTA_DATOS[x.slug]; });
@@ -111,10 +113,23 @@
       // 13-dic: socio fundador con la sesión iniciada -> el 10 % se ve aquí antes de pagar (y el servidor lo pone en Stripe)
       var so = null; try { so = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
       var excl = l.some(function (x) { return window.CESTA_DATOS[x.slug].sin_codigo; });
-      var dto = so && so.fundador && so.token && !excl ? Math.round(total * 0.1) : 0;
+      var pct = ben ? ben.pct : so && so.fundador && so.token ? 10 : 0;
+      var dto = pct && !excl ? Math.round(total * pct / 100) : 0;
       var cs = document.getElementById("cestasocio"), nota = document.getElementById("cestasocionota");
-      if (cs) { cs.hidden = !dto; document.getElementById("cestasociodto").textContent = "\u2212" + euros(dto); }
-      if (nota) { nota.hidden = !(so && so.fundador && excl); nota.textContent = "Tu 10 % de socio no se puede aplicar porque la cesta lleva un producto sin descuento."; }
+      if (cs) { cs.hidden = !dto; if (ben) document.getElementById("cestasociotxt").textContent = "\u2B50 " + (ben.motivo === "fundador" ? "Socio fundador" : ben.motivo === "primera" ? "Socio, primera compra" : "Socio") + " \u2212" + pct + " %"; document.getElementById("cestasociodto").textContent = "\u2212" + euros(dto); }
+      if (nota) { nota.hidden = !(pct && excl) && !(ben && ben.confirmar);
+        nota.textContent = pct && excl ? "Tu " + pct + " % de socio no se puede aplicar porque la cesta lleva un producto sin descuento." : "";
+        if (!excl && ben && ben.confirmar) nota.innerHTML = '<a href="mi-cuenta.html" style="text-decoration:underline">Confirma tu correo</a> y activa tu 10 % ' + (ben.plazas ? 'para siempre.' : 'en tu primera compra.'); }
+      if (conCuenta) {
+        conCuenta.hidden = !(ben && (ben.correo || hayFisico));
+        if (ben) {
+          var d = ben.envio, co = document.getElementById("cestacorreo");
+          co.hidden = !ben.correo; co.textContent = ben.correo ? "Correo del pedido: " + ben.correo : "";
+          document.getElementById("cestadir").hidden = !(d && hayFisico);
+          document.getElementById("cestasindir").hidden = !!d || !hayFisico;
+          if (d) document.getElementById("cestadirtxt").innerHTML = "<b>Enviar a " + esc(d.nombre) + "</b><br>" + esc(d.linea1 + (d.piso ? ", " + d.piso : "")) + "<br>" + esc(d.cp + " " + d.poblacion + " (" + d.provincia + ")") + (d.telefono ? "<br>" + esc(d.telefono) : "") + '<br><a href="mi-cuenta.html#datos" style="text-decoration:underline">Cambiar</a>';
+        }
+      }
       document.getElementById("cestatotal").textContent = euros(total - dto);
       document.getElementById("cestapdf").hidden = !hayPdf;
       document.getElementById("cestaenvio").hidden = !hayFisico;
@@ -153,16 +168,22 @@
         boton.disabled = false;
         boton.textContent = "Ir a pagar";
       };
-      var cuerpo = JSON.stringify({ lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen });
+      var dirSel = document.getElementById("dircuenta"), usaDir = !!(ben && ben.envio && dirSel && dirSel.checked && !document.getElementById("cestadir").hidden);
+      var datosPago = { lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen };
+      if (usaDir) datosPago.direccion = "cuenta";
+      var cuerpo = JSON.stringify(datosPago);
       var so = null; try { so = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
-      var cab = { "Content-Type": "application/json" }, socio = !!(so && so.fundador && so.token && !document.getElementById("cestasocio").hidden);
+      var cab = { "Content-Type": "application/json" }, socio = !!(so && so.token && (ben || so.fundador) && !document.getElementById("cestasocio").hidden);
       if (so && so.token) cab.Authorization = "Bearer " + so.token;
       window.CelebraCesta.api("/api/crear-pago", { method: "POST", headers: cab, body: cuerpo })
         .then(function (r) {
           return r.json().then(function (d) {
             if (!r.ok || !d.url) throw new Error(d.error || "");
             // Si el 10 % no ha podido ir puesto (servicio de respaldo o sesión caducada), se dice antes de pagar
-            if (socio && !d.descuento && !confirm("Ahora mismo no podemos ponerte el 10 % de socio. ¿Quieres pagar sin el descuento? (Si no, espera unos minutos y vuelve a intentarlo.)")) {
+            if (socio && ben && d.descuento && d.pct && d.pct < ben.pct && !confirm("Tu descuento en esta compra es del " + d.pct + " %, porque ya tienes un pedido anterior. ¿Seguimos?")) {
+              boton.disabled = false; boton.textContent = "Ir a pagar"; return;
+            }
+            if (socio && !d.descuento && !confirm("Ahora mismo no podemos ponerte el " + (ben ? ben.pct : 10) + " % de socio. ¿Quieres pagar sin el descuento? (Si no, espera unos minutos y vuelve a intentarlo.)")) {
               boton.disabled = false; boton.textContent = "Ir a pagar"; return;
             }
             location.href = d.url;
@@ -170,6 +191,11 @@
         }).catch(function (e) { fallo(e && e.message && !/fetch|JSON|network|abort|tiempo/i.test(e.message) ? e.message : ""); });
     });
     pintar();
+    if (conCuenta) {
+      var ses = null; try { ses = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
+      if (ses && ses.token) fetch(window.CELEBRA_API + "/api/cuenta/cesta", { headers: { Authorization: "Bearer " + ses.token } })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.pct) { ben = d; pintar(); } }).catch(function () {});
+    }
   }
   pintarContador();
 })();

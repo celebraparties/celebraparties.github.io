@@ -13,7 +13,7 @@
 <label for="entclave">Contraseña</label><input class="pagocampo" id="entclave" type="password" autocomplete="current-password" required>
 <button class="btn" type="submit">Entrar</button></form><p id="entrarerr" class="pagoerr" role="alert" hidden></p>
 <p><button class="cuentalink" id="irolvido" type="button">He olvidado mi contraseña</button></p>
-<p class="cestanota">¿Aún no eres socio? <a href="club.html" style="text-decoration:underline"><b>Hazte socio del Club Celebra, gratis, y llévate un 10&nbsp;% para siempre</b></a>.</p></div>
+<p class="cestanota">¿Aún no eres socio? <a href="club.html" style="text-decoration:underline"><b>Hazte socio del Club Celebra, gratis: 10&nbsp;% en tu primera compra y 5&nbsp;% en las siguientes</b></a>. <span class="solofund">Los 100 primeros, 10&nbsp;% para siempre.</span> </p></div>
 <div id="volvido" hidden><h1>He olvidado mi contraseña</h1><p>Escribe el correo de tu cuenta y te mandamos un enlace para poner una nueva.</p>
 <form id="olvidoform"><label for="olvcorreo">Correo</label><input class="pagocampo" id="olvcorreo" type="email" autocomplete="email" required placeholder="tu@correo.com">
 <button class="btn" type="submit">Mandarme el enlace</button></form><p id="olvidoerr" class="pagoerr" role="alert" hidden></p>
@@ -26,17 +26,30 @@
 <div id="vdentro" hidden>
 <div class="lazaro"><img src="avatar/lazaro-3d.jpg" alt="Lázaro, de Celebra"><p class="bocadillo" id="laztxt"></p></div>
 <form class="lazresp" id="lazresp" hidden><label for="lazcaja" class="sr">Tu respuesta a Lázaro</label><textarea id="lazcaja" maxlength="600" placeholder="Cuéntale a Lázaro qué tal…"></textarea>
-<button class="btn" type="submit">Contestar a Lázaro</button></form>
+<button class="btn" type="submit">Contestar a Lázaro</button></form><p id="lazayuda" class="cestanota" hidden>¿Ha habido algún problema? Escríbenos a <a href="mailto:hola@celebraparties.com" style="text-decoration:underline">hola@celebraparties.com</a>.</p><p id="lazdemo" class="cuentademo" hidden></p>
 <p id="cuentasocio" class="fundadores" hidden></p>
 <div class="cuentatabs"><button type="button" id="tpedidos" class="activa">Mis pedidos</button><button type="button" id="tdatos">Mis datos</button></div>
 <div id="ppedidos"><div id="cuentapedidos"></div>
+<div id="cuentacodigo" class="cuentaform" hidden><p>&#128274; <b>Confirma tu correo para ver tus pedidos.</b> <span id="codtxt">Te mandamos un código de 6 cifras a</span> <span id="codcorreo" style="overflow-wrap:anywhere"></span>.</p>
+<button class="btn" type="button" id="codpedir">Mandarme el código</button>
+<form id="codform" hidden><label for="codnum">Código</label><input class="pagocampo" id="codnum" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="6 cifras">
+<button class="btn" type="submit">Confirmar mi correo</button> <button class="cuentalink" type="button" id="codotro">Mandarme otro código</button></form>
+<p id="coderr" class="pagoerr" role="alert" hidden></p><p id="codok" class="cuentaok" role="status" hidden></p><p id="coddemo" class="cuentademo" hidden></p></div>
 <p id="cuentaconfirmar" hidden>&#128274; Por seguridad, tus pedidos se verán aquí cuando confirmes tu correo. Estamos preparando esa confirmación. Tu cuenta y tus ventajas funcionan igual.</p>
 <p id="cuentanada" hidden>Aún no tienes compras con este correo. <a href="index.html" style="text-decoration:underline">Ver la tienda</a></p>
 <p class="cestanota">¿Dudas con un pedido? Escríbenos a hola@celebraparties.com con el número de pedido.</p></div>
 <div id="pdatos" hidden>
-<form id="datosform"><label for="datnombre">Nombre</label><input class="pagocampo" id="datnombre" autocomplete="given-name" required maxlength="40">
+<form id="datosform"><label for="datnombre">Nombre y apellidos</label><input class="pagocampo" id="datnombre" autocomplete="name" required maxlength="60">
 <label>Correo</label><p id="datcorreo" style="margin:6px 0 12px"></p>
 <label class="cuentacheck"><input type="checkbox" id="datofertas"> Quiero recibir correos con ideas y ofertas de Celebra (me doy de baja cuando quiera).</label>
+<h2 style="font-size:19px;margin:24px 0 4px">Tu dirección</h2><p class="cestanota" style="margin:0 0 6px">Todo es opcional. Si la guardas, sale ya puesta al pagar con la cesta.</p>
+<label for="dattelefono">Teléfono</label><input class="pagocampo" id="dattelefono" autocomplete="tel" maxlength="16" type="tel" inputmode="tel">
+<label for="datlinea1">Dirección</label><input class="pagocampo" id="datlinea1" autocomplete="address-line1" maxlength="100" placeholder="Calle y número">
+<label for="datpiso">Piso, puerta</label><input class="pagocampo" id="datpiso" autocomplete="address-line2" maxlength="40">
+<label for="datcp">Código postal</label><input class="pagocampo" id="datcp" autocomplete="postal-code" maxlength="5" inputmode="numeric">
+<label for="datpoblacion">Población</label><input class="pagocampo" id="datpoblacion" autocomplete="address-level2" maxlength="50">
+<label for="datprovincia">Provincia</label><input class="pagocampo" id="datprovincia" autocomplete="address-level1" maxlength="30">
+<p style="margin:0 0 10px"><button class="cuentalink" type="button" id="datborrar">Borrar mi teléfono y mi dirección</button></p>
 <button class="btn" type="submit">Guardar mis datos</button></form><p id="datoserr" class="pagoerr" role="alert" hidden></p><p id="datosok" class="cuentaok" hidden>Guardado.</p>
 <h2 style="font-size:19px;margin:28px 0 6px">Cambiar la contraseña</h2>
 <form id="claveform"><label for="clvactual">Contraseña actual</label><input class="pagocampo" id="clvactual" type="password" autocomplete="current-password" required>
