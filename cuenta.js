@@ -121,12 +121,61 @@
     });
   }
 
+  // ---------- Lázaro pregunta (16-dic, Armand): al confirmar el correo en club.html y arriba del todo en mi-cuenta.html ----------
+  // Es la misma pregunta en los dos sitios: contestada o cerrada, el servidor la apunta en la cuenta y no vuelve a salir.
+  // A quien viene de la cesta no se le pregunta en esa visita: está comprando.
+  var deCesta = /^https?:\/\/[^\/]+\/cesta(\.html)?([?#]|$)/.test(document.referrer) && document.referrer.indexOf(location.origin + "/") === 0;
+  function bocadillo(d) {
+    var n = nombreCorto(d.nombre);
+    $("lazresp").hidden = true;
+    if ($("lazayuda")) { $("lazayuda").hidden = true; $("lazdemo").hidden = true; }
+    if (d.pregunta && !deCesta) {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! ¿Qué tal <b>" + esc(d.pregunta.corto) + "</b>? Cuéntame, que me hace ilusión saberlo.";
+      $("lazresp").hidden = false;
+      $("lazresp").dataset.producto = d.pregunta.producto;
+      $("lazcaja").value = "";
+    } else if (d.confirmar) {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí.";
+    } else if (d.pedidos.length) {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí. Aquí tienes tus pedidos y tus datos.";
+    } else {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Aquí tendrás tus pedidos y tus datos. Cuando compres algo, te preguntaré qué tal.";
+    }
+  }
+
+  if ($("lazresp")) {
+    enviar($("lazresp"), function () {
+      var texto = $("lazcaja").value.trim();
+      if (!texto) return Promise.resolve();
+      return api("respuesta", "POST", { producto: $("lazresp").dataset.producto, texto: texto }).then(function (d) {
+        if (d._estado !== 200) return;
+        $("lazresp").hidden = true;
+        $("laztxt").innerHTML = "Gracias, " + esc(nombreCorto(sesion().nombre)) + ". Lo leemos nosotros mismos.";
+        if ($("lazayuda")) $("lazayuda").hidden = false;
+        if ($("lazdemo") && d.aviso_prueba) { $("lazdemo").hidden = false; $("lazdemo").textContent = "Web de prueba. En la web real, este aviso llegaría a nuestro Telegram: " + d.aviso_prueba; }
+      });
+    });
+    $("lazno").onclick = function () {
+      var b = this; b.disabled = true;
+      api("respuesta", "POST", { producto: $("lazresp").dataset.producto, cerrar: true }).then(function (d) {
+        b.disabled = false;
+        if (d._estado !== 200) return;
+        $("lazresp").hidden = true;
+        $("laztxt").innerHTML = "Sin problema, " + esc(nombreCorto(sesion().nombre)) + ". Aquí me tienes si me necesitas.";
+      }, function () { b.disabled = false; });
+    };
+  }
+
   // ---------- Confirmar el correo con el código (15-dic): en club.html tras el alta y en mi-cuenta.html ----------
   var alConfirmar = function (d) {
     var s = sesion(); if (s) guardar({ token: s.token, nombre: s.nombre, fundador: d.fundador, dto: true });
     if ($("altadto")) $("altadto").hidden = true;
     if ($("altacod") && d.fundador) $("altacod").hidden = false;
     $("cuentacodigo").innerHTML = '<p class="cuentaok">&#10004; Correo confirmado.' + (d.fundador ? " Eres socio fundador." : " Tienes un 10&nbsp;% en tu primera compra y un 5&nbsp;% en las siguientes.") + ' Ya puedes ver tus pedidos en <a href="mi-cuenta.html" style="text-decoration:underline"><b>Mi cuenta</b></a>.</p>';
+    if ($("lazclub")) api("yo", "GET").then(function (y) {
+      if (y._estado !== 200 || !y.pregunta || deCesta) return;
+      bocadillo(y); $("lazclub").hidden = false;
+    }).catch(function () {});
   };
   // 15-dic: confirmar el correo con un código de 6 cifras (solo si la página lo lleva y el servidor lo tiene encendido)
   if ($("cuentacodigo")) {
@@ -166,24 +215,6 @@
   };
   $("tpedidos").onclick = function () { pestana("pedidos"); history.replaceState(null, "", "#pedidos"); };
   $("tdatos").onclick = function () { pestana("datos"); history.replaceState(null, "", "#datos"); };
-
-  function bocadillo(d) {
-    var n = nombreCorto(d.nombre);
-    $("lazresp").hidden = true;
-    if ($("lazayuda")) { $("lazayuda").hidden = true; $("lazdemo").hidden = true; }
-    if (d.pregunta) {
-      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! ¿Qué tal <b>" + esc(d.pregunta.corto) + "</b>? Cuéntame, que me hace ilusión saberlo.";
-      $("lazresp").hidden = false;
-      $("lazresp").dataset.producto = d.pregunta.producto;
-      $("lazcaja").value = "";
-    } else if (d.confirmar) {
-      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí.";
-    } else if (d.pedidos.length) {
-      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí. Aquí tienes tus pedidos y tus datos.";
-    } else {
-      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Aquí tendrás tus pedidos y tus datos. Cuando compres algo, te preguntaré qué tal.";
-    }
-  }
 
   // Solo lo que sabemos de verdad: sin dato de envío, «Pagado» y nada más
   var ESTADOS = { preparando: "Preparando tu pedido", camino: "En camino", entregado: "Entregado", pdf: "PDF enviado a tu correo" };
@@ -273,17 +304,6 @@
     return api("nueva-clave", "POST", { token: $("nuevaform").dataset.token, clave: $("nueva1").value }).then(function (d) {
       if (d._estado !== 200) { error("nuevaerr", d.error || "No hemos podido cambiarla."); return; }
       guardar(d); history.replaceState(null, "", location.pathname); location.reload();
-    });
-  });
-  enviar($("lazresp"), function () {
-    var texto = $("lazcaja").value.trim();
-    if (!texto) return Promise.resolve();
-    return api("respuesta", "POST", { producto: $("lazresp").dataset.producto, texto: texto }).then(function (d) {
-      if (d._estado !== 200) return;
-      $("lazresp").hidden = true;
-      $("laztxt").innerHTML = "Gracias, " + esc(nombreCorto(sesion().nombre)) + ". Lo leemos nosotros mismos.";
-      if ($("lazayuda")) $("lazayuda").hidden = false;
-      if ($("lazdemo") && d.aviso_prueba) { $("lazdemo").hidden = false; $("lazdemo").textContent = "Web de prueba. En la web real, este aviso llegaría a nuestro Telegram: " + d.aviso_prueba; }
     });
   });
   enviar($("datosform"), function () {
