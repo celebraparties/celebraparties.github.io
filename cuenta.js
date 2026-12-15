@@ -130,6 +130,8 @@
       $("lazresp").hidden = false;
       $("lazresp").dataset.producto = d.pregunta.producto;
       $("lazcaja").value = "";
+    } else if (d.confirmar) {
+      $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí.";
     } else if (d.pedidos.length) {
       $("laztxt").innerHTML = "¡Hola, " + esc(n) + "! Qué alegría verte por aquí. Aquí tienes tus pedidos y tus datos.";
     } else {
@@ -137,8 +139,9 @@
     }
   }
 
-  function pintarPedidos(lista) {
-    $("cuentanada").hidden = lista.length > 0;
+  function pintarPedidos(lista, confirmar) {
+    $("cuentaconfirmar").hidden = !confirmar;
+    $("cuentanada").hidden = !!confirmar || lista.length > 0;
     $("cuentapedidos").innerHTML = lista.map(function (p) {
       return '<div class="cuentaped"><div class="cpcab"><span>' + esc(fecha(p.fecha)) + "</span><b>" + euros(p.total) + "</b></div><ul>" +
         p.productos.map(function (x) { return "<li>" + (x.cantidad > 1 ? x.cantidad + " × " : "") + esc(x.nombre) + "</li>"; }).join("") +
@@ -160,7 +163,7 @@
       var so = d.socio || {};
       $("cuentasocio").hidden = !so.fundador;
       if (so.fundador) $("cuentasocio").innerHTML = "<b>&#11088; Socio: 10&nbsp;% para siempre</b>Se descuenta solo en la cesta.";
-      pintarPedidos(d.pedidos || []);
+      pintarPedidos(d.pedidos || [], d.confirmar);
       $("datnombre").value = d.nombre; $("datcorreo").textContent = d.correo; $("datofertas").checked = !!d.ofertas;
       pestana(location.hash === "#datos" ? "datos" : "pedidos");
       ver("vdentro");
