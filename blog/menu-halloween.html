@@ -69,9 +69,10 @@ S.setItem(K,JSON.stringify({u:0,r:[c(f,30),m,'x',c(pg,80)].join('_')}));}catch(e
 var n=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 function f(s){var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
 document.querySelectorAll('a.card[data-l24]').forEach(function(c){var b=c.querySelector('.body');if(!b)return;
-var t=document.createElement('p'),ok=hoy<=f(c.dataset.l24),rey=hoy<=f(c.dataset.lr);
-t.className='llegatag'+(ok?'':' tarde');t.style.cssText='margin:6px 0 0;font-size:12.5px;font-weight:700;color:'+(ok?'#1f7a3a':'#a5361c');
-t.innerHTML=ok?'&#9989; Llega antes de Nochebuena':rey?'&#9888;&#65039; Llega para Reyes, no para Nochebuena':'&#9888;&#65039; Llega despu\u00e9s de Reyes';
+/* 16-dic: desde el sáb 19 casi todo llega ya solo para Reyes: se dice en verde y sin triángulo, que no es un problema */
+var t=document.createElement('p'),ok=hoy<=f(c.dataset.l24),rey=hoy<=f(c.dataset.lr),fr=!ok&&rey&&hoy>=new Date(2026,11,19);
+t.className='llegatag'+(ok||fr?'':' tarde');t.style.cssText='margin:6px 0 0;font-size:12.5px;font-weight:700;color:'+(ok||fr?'#1f7a3a':'#a5361c');
+t.innerHTML=ok?'&#9989; Llega antes de Nochebuena':fr?'&#128081; Llega para Reyes':rey?'&#9888;&#65039; Llega para Reyes, no para Nochebuena':'&#9888;&#65039; Llega despu\u00e9s de Reyes';
 b.appendChild(t);});})();
 (function(){/* 10-dic (OK de Armand por Decisiones): en «Lo más buscado», «Los favoritos» y /hoy, primero lo que llega
    antes de Nochebuena con la fecha del que mira; lo que ya solo llega para Reyes, debajo con su rótulo. No se quita nada. */
