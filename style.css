@@ -111,6 +111,7 @@ header nav a{color:#444;font-weight:700}header nav a:hover{color:var(--rojo)}
 .laz p{margin:0;font-size:15px;line-height:1.4}.laz b{display:block;color:var(--rojo);font-size:17px}
 .guia{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}.guia a{font-weight:700;padding:10px 16px;border-radius:999px;background:var(--crema);color:var(--rojo);border:1px solid #f1d9b0}
 .guia a.on{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.vertodo{display:block;margin:20px auto 0}
 section[id]{scroll-margin-top:130px}
 .estrella{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center;background:var(--crema);border:2px solid var(--oro);border-radius:22px;padding:22px}
 .estrella .ef{border-radius:16px;overflow:hidden;aspect-ratio:1}.estrella .ef img{width:100%;height:100%;object-fit:cover}

@@ -40,7 +40,7 @@
 <p>Todo por 5 €, se descarga al momento y puedes imprimirlo tantas veces como quieras.</p>
 <div class="related"><h2>Lo que sale en este artículo</h2><div class="grid"><a class="card vertical" href="../p/imp-cumple-dinosaurios.html"><div class="img"><img src="../img/imp-cumple-dinosaurios-1.jpg" alt="Pack de cumpleaños de dinosaurios para imprimir" loading="lazy"></div>
 <div class="body"><h3>Pack de cumpleaños de dinosaurios para imprimir</h3><p class="sub">Invitaciones, cartel, banderín, toppers y etiquetas. PDF de 12 páginas, descarga inmediata</p><div class="price"><b>5,00 €</b></div></div></a></div></div>
-<p style="margin-top:32px"><a class="btn" href="../index.html#cumples">Ver todos los packs de cumpleaños</a> <a class="btn sec" href="index.html#cumples">Más ideas como esta</a></p></article></div>
+<p style="margin-top:32px"><a class="btn" href="../seccion/todo-el-ano.html">Ver todos los packs de cumpleaños</a> <a class="btn sec" href="index.html#cumples">Más ideas como esta</a></p></article></div>
 <footer><div class="wrap"><div class="links"><a href="../quienes-somos.html">Quiénes somos</a><a href="../legal/aviso-legal.html">Aviso legal</a><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones y devoluciones</a><a href="../legal/cookies.html">Cookies</a></div>
 <p>&copy; 2026 Celebra &middot; hola@celebraparties.com &middot; <a href="https://www.instagram.com/celebra.parties/" target="_blank" rel="noopener">Instagram @celebra.parties</a> &middot; <a href="https://www.tiktok.com/@celebra.parties" target="_blank" rel="noopener">TikTok @celebra.parties</a> &middot; <a href="https://www.facebook.com/celebra.parties" target="_blank" rel="noopener">Facebook</a></p></div></footer>
 <script>window.CELEBRA_AVISOS=1;
@@ -75,7 +75,8 @@ b.appendChild(t);});})();
 var n=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 function f(s){var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
 document.querySelectorAll('.llega-orden').forEach(function(g){var si=[],no=[];
-[].slice.call(g.children).forEach(function(c){(c.dataset.l24&&hoy<=f(c.dataset.l24)?si:no).push(c);});
+[].slice.call(g.children).forEach(function(c){if(g.parentNode.className==='gpanel'&&c.dataset.lr&&hoy>f(c.dataset.lr)){g.removeChild(c);return;}
+(c.classList.contains('vertical')||c.dataset.l24&&hoy<=f(c.dataset.l24)?si:no).push(c);});
 if(!no.length)return;si.forEach(function(c){g.appendChild(c);});
 var h=document.createElement('div');h.className='parareyes';h.style.cssText='grid-column:1/-1;margin:14px 0 2px';
 h.innerHTML='<h3 style="margin:0;font-size:21px">&#128081; Para Reyes</h3><p class="sub" style="margin:2px 0 0">Ya no llegan para Nochebuena, pero s&iacute; para Reyes.</p>';

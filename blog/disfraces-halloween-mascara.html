@@ -29,7 +29,7 @@
 <li><strong>Pilas de repuesto.</strong> Las LED funcionan con pilas AAA: lleva un par en el bolsillo.</li>
 <li><strong>Pide con tiempo.</strong> Las máscaras llegan a España en 7 a 12 días con envío gratis: pídelas <strong>antes del 18 de octubre</strong> para tenerlas en Halloween.</li>
 </ul>
-<p style="margin:22px 0"><a class="btn" href="../index.html#disfraces">Ver todas las máscaras y disfraces</a></p>
+<p style="margin:22px 0"><a class="btn" href="../index.html">Ver la tienda de Navidad</a></p>
 <div class="related"><h2>Lo que sale en este artículo</h2><div class="grid"><a class="card" data-l24="2026-12-09" data-lr="2026-12-18" href="../p/mascara-medico-peste.html"><div class="img"><span class="tag">Talla única</span><img src="../img/mascara-medico-peste-1.jpg" alt="Máscara y capa de médico de la peste" loading="lazy"></div>
 <div class="body"><h3>Máscara y capa de médico de la peste</h3><p class="sub">Disfraz completo de talla única: máscara de pico, capa con capucha y sombrero</p><div class="price"><b>24,90 €</b></div></div></a></div></div>
 <p style="margin-top:32px"><a class="btn" href="../index.html">Ver la tienda de Navidad</a> <a class="btn sec" href="index.html#halloween">Más ideas como esta</a></p></article></div>
@@ -67,7 +67,8 @@ b.appendChild(t);});})();
 var n=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 function f(s){var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
 document.querySelectorAll('.llega-orden').forEach(function(g){var si=[],no=[];
-[].slice.call(g.children).forEach(function(c){(c.dataset.l24&&hoy<=f(c.dataset.l24)?si:no).push(c);});
+[].slice.call(g.children).forEach(function(c){if(g.parentNode.className==='gpanel'&&c.dataset.lr&&hoy>f(c.dataset.lr)){g.removeChild(c);return;}
+(c.classList.contains('vertical')||c.dataset.l24&&hoy<=f(c.dataset.l24)?si:no).push(c);});
 if(!no.length)return;si.forEach(function(c){g.appendChild(c);});
 var h=document.createElement('div');h.className='parareyes';h.style.cssText='grid-column:1/-1;margin:14px 0 2px';
 h.innerHTML='<h3 style="margin:0;font-size:21px">&#128081; Para Reyes</h3><p class="sub" style="margin:2px 0 0">Ya no llegan para Nochebuena, pero s&iacute; para Reyes.</p>';
