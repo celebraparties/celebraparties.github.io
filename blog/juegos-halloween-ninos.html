@@ -113,32 +113,55 @@ el.querySelector('.bola').onclick=function(){el.classList.add('abierto');try{ss&
  el.querySelectorAll('.ops a').forEach(function(a){a.classList.toggle('on',a.dataset.k===k||(k==='saludo'&&a.dataset.k==='gratis'))});};
 el.querySelector('.x').onclick=function(){var v=med.querySelector('video');if(v)v.pause();el.classList.remove('abierto')};})();
 
-(function(){var el=document.getElementById('fun');if(!el||!window.FUN||!FUN.ay)return;var B=FUN.b,caja=el.querySelector('.ayuda'),D=null,quien=null,eu=null,vistos=[];
+(function(){var el=document.getElementById('fun');if(!el||!window.FUN||!FUN.ay)return;var B=FUN.b,caja=el.querySelector('.ayuda'),D=null,quien=null,eu=null,vistos=[],gu='',antes=[];
 var hoy=window.CELEBRA_HOY||'';if(!hoy)try{hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})}catch(e){hoy=new Date().toISOString().slice(0,10)}
 var P=[['ella','Ella'],['el','Él'],['ninos','Niños'],['abuelos','Abuelos'],['mascotas','Mascotas'],['casa','La casa']];
 var E=[['20','Hasta 20 €',function(p){return p<=20}],['40','De 20 a 40 €',function(p){return p>20&&p<=40}],['mas','Más de 40 €',function(p){return p>40}],['todo','Me da igual',function(){return true}]];
+/* Gustos: clave, botón y lo que dice Lázaro al enseñar los regalos */
+var GA=[['jugar','🎮 Jugar','«Una más y lo dejo». Ya.'],['cocinar','🍳 Cocinar','Si cocina, te conviene acertar.'],['sofa','🛋️ Sofá y manta','Su plan favorito es no tener plan.'],['viajar','🎒 Viajar','Antes de preguntar, ya ha hecho la maleta.'],['grabar','🎙️ Grabar y música','Si no lo graba, no ha pasado.']],
+G={ninos:[['n-pintar','🖍️ Pintar y cuentos','Haz sitio en la nevera.'],['n-jugar','🎮 Jugar','Luego te toca jugar a ti.'],['n-dormir','🌙 Dormir con luz','Con luz, los monstruos no entran.'],['n-magia','👑 Cosas de Reyes','Los Reyes ya están avisados.']],
+casa:[['c-cocina','🍳 La cocina','Al final, todos acaban en la cocina.'],['c-planes','🍿 Pelis y juegos','Plan en casa y sin hacer cola.'],['c-adornar','✨ Adornarla','Que se vea desde la calle.']]},NS=['','🤷 No lo sé','Para eso estoy yo.'];
 /* orden de llegada: 0 Nochebuena · 1 PDF · 2 Reyes · 3 después (solo cuando ya no queda nada que llegue para Reyes) */
 function nivel(x){if(x.d)return hoy<=x.h?1:9;if(hoy<=x.a24)return 0;if(x.x)return 9;if(hoy<=x.r)return 2;return hoy>='2027-01-03'&&x.t?3:9;}
 function lista(q,e){var ok=E.filter(function(y){return y[0]===e})[0][2];return D.filter(function(x){return x.a.indexOf(q)>=0&&ok(x.p)&&nivel(x)<9}).sort(function(a,b){return pos(a,q)-pos(b,q)});}
+/* Lo del gusto elegido que cabe en el presupuesto, y lo que le sigue en precio («Por un poco más»). */
+function pega(q,g,e){return lista(q,e).filter(function(x){return !g||(x.v||[]).indexOf(g)>=0})}
+var TOPE={'20':30,'40':55}; /* «un poco más» es un poco */
+function otros(q,g,e){return g?lista(q,e).filter(function(x){return (x.v||[]).indexOf(g)<0}):[]}
+var NO={jugar:'para jugar',cocinar:'de cocina',sofa:'de sofá',viajar:'para viajar',grabar:'para grabar','n-pintar':'para pintar','n-jugar':'para jugar','n-dormir':'para dormir','n-magia':'de Reyes','c-cocina':'de cocina','c-planes':'de pelis ni de juegos','c-adornar':'para adornar'};
+function algoMas(q,g,e){var t={'20':20,'40':40}[e];return t?pega(q,g,'todo').filter(function(x){return x.p>t&&x.p<=TOPE[e]}).sort(function(a,b){return a.p-b.p}):[]}
+function da(q,g,e){var n=pega(q,g,e).length;return n>0&&n+algoMas(q,g,e).length+otros(q,g,e).length>=3}
+function gustos(){return (G[quien]||GA).filter(function(g){return quien!=='mascotas'&&pega(quien,g[0],'todo').length>=3})}
+function grupo(x){return gu?x.s.split('-').slice(0,x.d?2:1).join('-'):x.g}
 function pos(x,q){return x.o&&x.o[q]!=null?x.o[q]:99;}
-function tres(l){var r=[],g={};function mete(x){r.push(x);g[x.g]=1;}
- [0,1,2,3].forEach(function(n){var m=l.filter(function(x){return nivel(x)===n});m.forEach(function(x){if(r.length<3&&!g[x.g])mete(x)});});
+function tres(l){var r=[],g={};function mete(x){r.push(x);g[grupo(x)]=1;}
+ [0,1,2,3].forEach(function(n){var m=l.filter(function(x){return nivel(x)===n});m.forEach(function(x){if(r.length<3&&!g[grupo(x)])mete(x)});});
  l.slice().sort(function(a,b){return nivel(a)-nivel(b)}).forEach(function(x){if(r.length<3&&r.indexOf(x)<0)mete(x)});
  return r.sort(function(a,b){return nivel(a)-nivel(b)});}
 function h(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 function pinta(q,bs,dos){caja.innerHTML='<p class="q" tabindex="-1">'+q+'</p><div class="bot'+(dos?' dos':'')+'">'+bs.map(function(b){return '<button type="button" data-v="'+b[0]+'">'+b[1]+'</button>'}).join('')+'</div>';}
 function foco(){el.querySelector('.panel').scrollTop=0;var q=caja.querySelector('.q');if(q)q.focus({preventScroll:true});}
-function uno(){quien=eu=null;vistos=[];el.classList.remove('paso');
+function uno(){antes=vistos.length?vistos:antes;quien=eu=null;gu='';vistos=[];el.classList.remove('paso');
  pinta('¿Para quién es?',P.filter(function(p){return lista(p[0],'todo').length>=3}));
  if(/quién es\?/.test(el.querySelector('.txt').textContent))caja.querySelector('.q').style.display='none'; /* ya lo pregunta el saludo */
- caja.querySelectorAll('button').forEach(function(b){b.onclick=function(){quien=b.dataset.v;dos();}});}
-function dos(){el.classList.add('paso');pinta('¿Cuánto te quieres gastar?',E.filter(function(e){return lista(quien,e[0]).length}),1);
- caja.querySelectorAll('button').forEach(function(b){b.onclick=function(){eu=b.dataset.v;vistos=[];res();}});
- var p=document.createElement('div');p.className='pie';p.innerHTML='<button type="button" class="sua">Empezar de nuevo</button>';p.firstChild.onclick=function(){uno();foco();};caja.appendChild(p);foco();}
-function res(){var l=lista(quien,eu),q=l.filter(function(x){return vistos.indexOf(x.s)<0});if(!q.length){vistos=[];q=l;}
- var r=tres(q),pocos=l.length<=3;r.forEach(function(x){vistos.push(x.s)});
- caja.innerHTML='<p class="q" tabindex="-1">Yo le regalaría esto:</p>'+r.map(function(x){var n=nivel(x);
-  return '<a class="sug" href="'+B+'p/'+x.s+'.html"><img src="'+B+'img/mini/'+x.s+'.jpg" alt=""><span><strong>'+h(x.n)+'</strong><span class="ll'+(n>1?' r':'')+'">'+
+ caja.querySelectorAll('button').forEach(function(b){b.onclick=function(){quien=b.dataset.v;gusto();}});}
+function volver(){var p=document.createElement('div');p.className='pie';p.innerHTML='<button type="button" class="sua">Empezar de nuevo</button>';p.firstChild.onclick=function(){uno();foco();};caja.appendChild(p);foco();}
+function gusto(){var l=gustos();gu='';if(!l.length)return dos();el.classList.add('paso');pinta('¿Qué le va?',l.concat([NS]),1);
+ caja.querySelectorAll('button').forEach(function(b){b.onclick=function(){gu=b.dataset.v;dos();}});volver();}
+function dos(){el.classList.add('paso');pinta('¿Cuánto te quieres gastar?',E.filter(function(e){return da(quien,gu,e[0])}),1);
+ caja.querySelectorAll('button').forEach(function(b){b.onclick=function(){eu=b.dataset.v;vistos=[];res();}});volver();}
+function clases(l){var g={};l.forEach(function(x){g[grupo(x)]=1});return Object.keys(g).length}
+function sin(l){return l.filter(function(x){return vistos.indexOf(x.s)<0})}
+function res(){var q=sin(pega(quien,gu,eu)),nuevos=q.filter(function(x){return antes.indexOf(x.s)<0}),r=tres(nuevos.length>=3&&clases(nuevos)>=Math.min(3,clases(q))?nuevos:q),mas=[];
+ function queda(l){return sin(l).filter(function(x){return r.indexOf(x)<0&&mas.indexOf(x)<0})}
+ var sobra=queda(q);if(sobra.length&&sobra.length<3){r=r.concat(sobra)} /* los últimos, en esta misma tanda */
+ var caros=sin(algoMas(quien,gu,eu));[1,0].forEach(function(dif){caros.forEach(function(x){if(r.length+mas.length<3&&mas.indexOf(x)<0&&!(dif&&r.concat(mas).some(function(y){return grupo(y)===grupo(x)})))mas.push(x)})});
+ mas.sort(function(a,b){return a.p-b.p});
+ var hayMas=queda(q).length>=3||queda(caros).length>=3,pocos=!hayMas,frase=((G[quien]||GA).concat([NS]).filter(function(g){return g[0]===gu})[0]||NS)[2];if(quien==='mascotas')frase='Yo le regalaría esto:';
+ var lleva=r.concat(mas),dif=[];if(lleva.length<3){var o=sin(otros(quien,gu,eu));[1,0].forEach(function(d){o.forEach(function(x){if(lleva.length+dif.length<3&&dif.indexOf(x)<0&&!(d&&lleva.concat(dif).some(function(y){return y.g===x.g})))dif.push(x)})})}
+ r=lleva.concat(dif);r.forEach(function(x){vistos.push(x.s)});
+ caja.innerHTML='<p class="q" tabindex="-1">'+frase+'</p>'+r.map(function(x){var n=nivel(x);
+  return (x===mas[0]?'<p class="mas">Por un poco más</p>':x===dif[0]?'<p class="mas">Esto no es '+NO[gu]+', pero…</p>':'')+'<a class="sug" href="'+B+'p/'+x.s+'.html"><img src="'+B+'img/mini/'+x.s+'.jpg" alt=""><span><strong>'+h(x.n)+'</strong><span class="ll'+(n>1?' r':'')+'">'+
   ['✅ Llega antes de Nochebuena','📄 PDF para imprimir, sin esperar envío','👑 Llega para Reyes',hoy>'2027-01-05'?'Mira en la ficha cuándo llega':'Llega después de Reyes'][n]+'</span><span class="pr">'+
   x.p.toFixed(2).replace('.',',')+' € <span class="ver">Ver</span></span></span></a>'}).join('')+
   '<div class="pie">'+(pocos?'<button type="button" class="otros guia">Ver la guía</button>':'<button type="button" class="otros">Enséñame otros</button>')+'<button type="button" class="sua">Empezar de nuevo</button></div>';
