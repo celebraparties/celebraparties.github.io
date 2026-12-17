@@ -228,3 +228,4 @@ section#gamer .tag,.secgamer .tag{background:#7e22ce;color:#fff}
 #fun.paso .medio{float:left;width:52px;height:52px;margin:10px 10px 4px 12px;border-radius:50%;overflow:hidden;border:2px solid var(--acc)}
 #fun.paso .medio img{width:100%;height:100%;max-height:none;aspect-ratio:1;object-position:50% 20%}
 #fun.paso .panel b{padding-top:25px;min-height:62px}#fun.paso .txt{display:none}#fun.paso .ayuda{clear:both}
+#fun .ayuda .q:focus{outline:0}#fun .ayuda .pie button.guia{margin:0;text-align:center;display:block}#fun .ayuda .mas{margin:8px 2px 2px;font-size:14px;font-weight:800;color:#5c3d00}
