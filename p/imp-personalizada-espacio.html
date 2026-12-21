@@ -14,7 +14,7 @@
 
 <input id="qty" type="hidden" value="1">
 
-<button class="btn" id="buy" data-link="../ir/imp-personalizada-espacio/">Comprar ahora</button><p class="dudas" style="margin:10px 0 0;font-size:14px;color:var(--muted)">¿Dudas? Escríbenos a <a href="mailto:hola@celebraparties.com">hola@celebraparties.com</a> · <a href="../quienes-somos.html">Quiénes somos</a></p>
+<ul class="confia"><li>&#128274; <span><b>Pago seguro con Stripe</b>: no vemos tu tarjeta</span></li><li class="confia-pagos"><b>Tarjeta</b><b>Apple Pay</b><b>Google Pay</b><b>Bizum</b><b>PayPal</b></li><li>&#9993;&#65039; <span>¿Dudas? Escríbenos a <a href="mailto:hola@celebraparties.com">hola@celebraparties.com</a></span></li></ul><button class="btn" id="buy" data-link="../ir/imp-personalizada-espacio/">Comprar ahora</button>
 <p class="comprasin"><b>Sin registrarte:</b> al pagar te pedimos solo tu correo.<br><span class="avisocuenta"><a href="../club.html">Hazte socio del Club Celebra, gratis: 10&nbsp;% en tu primera compra y 5&nbsp;% en las siguientes</a>. <span class="solofund">Los 100 primeros, 10&nbsp;% para siempre.</span> <span class="plazasmini"></span></span></p>
 <p class="ship">&#10003; Te la mandamos por email en menos de 24 h: PDF para imprimir + imagen para WhatsApp<br>&#10003; Si hay algún error, la corregimos gratis &middot; Pago seguro con tarjeta</p><p class="nota" style="font-size:13px;color:var(--muted)">Es un producto hecho con tus datos: al comprarlo aceptas que lo preparemos al momento y renuncias al derecho de desistimiento. Usamos los datos de la invitación solo para hacerla y los borramos a los 30 días.</p><div class="pagos">&#128274; Pago seguro: <b>Tarjeta</b><b>PayPal</b><b>Klarna</b><b>Amazon Pay</b><span>con Stripe: no vemos los datos de tu tarjeta</span></div><p class="klarna"><b>Klarna</b> se elige en la página de pago. Puede ofrecerte pagar a plazos, sujeto a su aprobación.</p><p>Elige el tema, escribe al pagar el nombre y la edad, el día y la hora, y el lugar con a quién confirmar, y te mandamos la invitación terminada: lista para imprimir o para mandarla directamente al grupo de WhatsApp de la clase.</p><ul><li>Te la mandamos rellena con el nombre, la edad, el día, la hora, el lugar y a quién confirmar</li><li>PDF A4 con 4 invitaciones para imprimir y recortar</li><li>Imagen lista para mandar por WhatsApp al grupo de clase (sin imprimir nada)</li><li>Por email en menos de 24 h · si hay un error, la corregimos gratis</li><li>6 temas: dinosaurios, unicornios, fútbol, espacio, princesas y piratas</li></ul><a class="clubficha" style="margin-top:18px" href="../club.html">&#127873; Club Celebra: kit de Navidad gratis y 10 % de descuento. Solo con tu correo &rarr;</a></div></div></div>
 
@@ -118,6 +118,17 @@ var ll=document.querySelector('.llega');if(ll){var M=['enero','febrero','marzo',
 var a=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),b=new Date(a);a.setDate(a.getDate()+(+ll.dataset.min));b.setDate(b.getDate()+(+ll.dataset.max));
 ll.innerHTML='&#128666; Si lo pides hoy, te llega <b>entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()]+'</b> &middot; env\u00edo gratis '+(ll.dataset.zona||'a la Pen\u00ednsula y Baleares');}
 })();
+
+(function(){var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function txt(mi,ma){var a=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),b=new Date(a);a.setDate(a.getDate()+mi);b.setDate(b.getDate()+ma);
+return 'llega entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()];}
+document.querySelectorAll('.confia-llega').forEach(function(x){x.textContent=txt(+x.dataset.min,+x.dataset.max);});
+var P=window.CELEBRA_PLAZOS,ll=document.getElementById('confiallega');if(!P||!ll||!window.CelebraCesta)return;
+function pinta(){var l=window.CelebraCesta.leer().filter(function(x){return P[x.slug];}),mi=0,ma=0,esp=l.length>0,dev=false,per=false;
+l.forEach(function(x){var q=P[x.slug];mi=Math.max(mi,q[0]);ma=Math.max(ma,q[1]);if(!q[2])esp=false;if(q[3])per=true;else dev=true;});
+ll.hidden=!ma;if(ma)ll.innerHTML='&#128666; <span><b>Env\u00edo gratis'+(esp?' desde Espa\u00f1a':'')+'</b> &middot; '+txt(mi,ma)+'</span>';
+var dv=document.getElementById('confiadev');dv.hidden=!dev;dv.innerHTML='&#8617;&#65039; <span><b>14 d\u00edas para devolverlo</b>'+(per?' (salvo lo hecho a tu nombre)':'')+'</span>';}
+pinta();document.addEventListener('click',function(){setTimeout(pinta,0);});})();
 
 (function(){var bb=document.getElementById('buy'),pv=document.querySelector('.buy .price b');
 if(!bb||!bb.dataset.link||!pv||!('IntersectionObserver' in window))return;

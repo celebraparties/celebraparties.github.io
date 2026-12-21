@@ -75,6 +75,32 @@
     });
   }
 
+  // 21-dic (Armand: «hemos de conseguir que esa gente que mira de comprar, compre»): con la sesión iniciada,
+  // «Comprar ahora» pasa por la cesta, donde el correo y la dirección de la cuenta ya van puestos. Sin sesión, sigue igual.
+  var compra = document.getElementById("buy");
+  if (compra && boton && boton.dataset.fisico && !window.CELEBRA_TALLAS) {
+    compra.addEventListener("click", function (ev) {
+      var ses = null; try { ses = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
+      if (!ses || !ses.token) return;
+      var opciones = {}, falta = null;
+      document.querySelectorAll(".cestaop select").forEach(function (s) {
+        if (s.value) opciones[s.name] = s.value;
+        else if (s.required && !falta) falta = s;
+      });
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var aviso = document.getElementById("cestaaviso");
+      if (falta) {
+        aviso.hidden = false; aviso.className = "cestaaviso mal";
+        aviso.textContent = "Elige " + falta.dataset.titulo.toLowerCase() + " antes de comprarlo.";
+        falta.focus();
+        return;
+      }
+      var q = document.getElementById("qty"), cant = Math.max(1, Math.min(MAX_UNIDADES, parseInt(q && q.value, 10) || 1));
+      if (anadir(boton.dataset.slug, cant, opciones)) location.href = boton.dataset.base + "cesta.html";
+      else location.href = compra.dataset.link + (compra.dataset.link.indexOf("?") > 0 ? "&" : "?") + "quantity=" + cant;
+    }, true);
+  }
+
   // Página de la cesta
   var caja = document.getElementById("cestalista");
   if (caja && window.CESTA_DATOS) {

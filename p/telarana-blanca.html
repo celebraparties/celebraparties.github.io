@@ -118,6 +118,17 @@ var a=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),b=n
 ll.innerHTML='&#128666; Si lo pides hoy, te llega <b>entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()]+'</b> &middot; env\u00edo gratis '+(ll.dataset.zona||'a la Pen\u00ednsula y Baleares');}
 })();
 
+(function(){var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function txt(mi,ma){var a=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),b=new Date(a);a.setDate(a.getDate()+mi);b.setDate(b.getDate()+ma);
+return 'llega entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()];}
+document.querySelectorAll('.confia-llega').forEach(function(x){x.textContent=txt(+x.dataset.min,+x.dataset.max);});
+var P=window.CELEBRA_PLAZOS,ll=document.getElementById('confiallega');if(!P||!ll||!window.CelebraCesta)return;
+function pinta(){var l=window.CelebraCesta.leer().filter(function(x){return P[x.slug];}),mi=0,ma=0,esp=l.length>0,dev=false,per=false;
+l.forEach(function(x){var q=P[x.slug];mi=Math.max(mi,q[0]);ma=Math.max(ma,q[1]);if(!q[2])esp=false;if(q[3])per=true;else dev=true;});
+ll.hidden=!ma;if(ma)ll.innerHTML='&#128666; <span><b>Env\u00edo gratis'+(esp?' desde Espa\u00f1a':'')+'</b> &middot; '+txt(mi,ma)+'</span>';
+var dv=document.getElementById('confiadev');dv.hidden=!dev;dv.innerHTML='&#8617;&#65039; <span><b>14 d\u00edas para devolverlo</b>'+(per?' (salvo lo hecho a tu nombre)':'')+'</span>';}
+pinta();document.addEventListener('click',function(){setTimeout(pinta,0);});})();
+
 (function(){var bb=document.getElementById('buy'),pv=document.querySelector('.buy .price b');
 if(!bb||!bb.dataset.link||!pv||!('IntersectionObserver' in window))return;
 var bar=document.createElement('div');bar.id='barra-compra';bar.innerHTML='<b>'+pv.textContent+'</b><button class="btn" type="button">Comprar</button>';document.body.appendChild(bar);
