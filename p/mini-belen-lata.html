@@ -19,7 +19,7 @@
 <p>Un belén en miniatura con la Sagrada Familia, los tres Reyes, el buey, la mula y las ovejitas, montado dentro de una caja de lata dorada con cielo de estrellas en la tapa. Es pequeñito, de bolsillo: la caja mide 9,5 × 6 cm. Se abre y se pone en una estantería o en la mesa. Un detalle precioso para regalar o para el amigo invisible.</p><ul><li>Belén en miniatura en caja de lata</li><li>De bolsillo: 9,5 × 6 cm</li><li>Para estantería, mesa o regalar</li></ul><a class="clubficha" style="margin-top:18px" href="../club.html">&#127873; Club Celebra: kit de Navidad gratis y 10 % de descuento. Solo con tu correo &rarr;</a></div></div></div>
 
 
-<section><div class="wrap"><h2>Combínalo con</h2><div class="grid"><a class="card" data-l24="2026-12-14" data-lr="2026-12-23" href="../p/pastores-belen.html"><div class="img"><span class="tag">Desde España</span><img src="../img/pastores-belen-3.jpg" alt="6 pastoras para el belén de 12 cm" loading="lazy"></div>
+<section><div class="wrap"><h2>Combínalo con</h2><div class="grid"><a class="card" data-l24="2026-12-14" data-lr="2026-12-28" href="../p/pastores-belen.html"><div class="img"><span class="tag">Desde España</span><img src="../img/pastores-belen-3.jpg" alt="6 pastoras para el belén de 12 cm" loading="lazy"></div>
 <div class="body"><h3>6 pastoras para el belén de 12 cm</h3><p class="sub">Pastoras con sus oficios para completar el belén</p><div class="price"><b>23,90 €</b></div></div></a></div></div></section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Mini belén en caja de lata", "description": "Un belén diminuto dentro de una cajita dorada: detalle perfecto o amigo invisible. Un belén en miniatura con la Sagrada Familia, los tres Reyes, el buey, la mula y las ovejitas, montado dentro de una caja de lata dorada con cielo de estrellas en la tapa. Es pequeñito, de bolsillo: la caja mide 9,5 × 6 cm. Se abre y se pone en una estantería o en la mesa. Un detalle precioso para regalar o para el amigo invisible", "image": ["https://celebraparties.com/img/mini-belen-lata-b1.jpg", "https://celebraparties.com/img/mini-belen-lata-b2.jpg", "https://celebraparties.com/img/mini-belen-lata-b3.jpg", "https://celebraparties.com/img/mini-belen-lata-b4.jpg"], "sku": "mini-belen-lata", "brand": {"@type": "Brand", "name": "Celebra"}, "offers": {"@type": "Offer", "url": "https://celebraparties.com/p/mini-belen-lata.html", "priceCurrency": "EUR", "price": "20.90", "availability": "https://schema.org/OutOfStock", "itemCondition": "https://schema.org/NewCondition", "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "EUR"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "ES"}, "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 2, "unitCode": "DAY"}, "transitTime": {"@type": "QuantitativeValue", "minValue": 8, "maxValue": 15, "unitCode": "DAY"}}}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "ES", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 14, "returnMethod": "https://schema.org/ReturnByMail", "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility"}}}</script>
 <footer><div class="wrap"><div class="links"><a href="../preguntas/index.html">Ideas de regalo para cada persona</a><a href="../quienes-somos.html">Quiénes somos</a><a href="../legal/aviso-legal.html">Aviso legal</a><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones y devoluciones</a><a href="../legal/cookies.html">Cookies</a></div>
@@ -50,7 +50,9 @@ document.querySelectorAll('a.card[data-l24]').forEach(function(c){var b=c.queryS
 /* 16-dic: desde el sáb 19 casi todo llega ya solo para Reyes: se dice en verde y sin triángulo, que no es un problema */
 var t=document.createElement('p'),ok=hoy<=f(c.dataset.l24),rey=hoy<=f(c.dataset.lr),fr=!ok&&rey&&hoy>=new Date(2026,11,19);
 t.className='llegatag'+(ok||fr?'':' tarde');t.style.cssText='margin:6px 0 0;font-size:12.5px;font-weight:700;color:'+(ok||fr?'#1f7a3a':'#a5361c');
-t.innerHTML=ok?'&#9989; Llega antes de Nochebuena':fr?'&#128081; Llega para Reyes':rey?'&#9888;&#65039; Llega para Reyes, no para Nochebuena':'&#9888;&#65039; Llega despu\u00e9s de Reyes';
+/* 21-dic (plan de la semana, sí de Armand): «Llega antes de Reyes» solo en lo que llega a tiempo (data-lr, comprobado producto a producto); si no llega, no se pone nada */
+if(!ok&&!rey)return;
+t.innerHTML=ok?'&#9989; Llega antes de Nochebuena':fr?'&#128081; Llega antes de Reyes':'&#9888;&#65039; Llega para Reyes, no para Nochebuena';
 b.appendChild(t);});})();
 (function(){/* 10-dic (OK de Armand por Decisiones): en «Lo más buscado», «Los favoritos» y /hoy, primero lo que llega
    antes de Nochebuena con la fecha del que mira; lo que ya solo llega para Reyes, debajo con su rótulo. No se quita nada. */
@@ -105,7 +107,7 @@ var ev=pl.dataset.evento||'Halloween',d=dias(pl.dataset.hasta);
 if(window.CELEBRA_AVISOS&&ev=='Nochebuena'&&pl.dataset.evento2=='Reyes'){var d2=dias(pl.dataset.hasta2);
 if(d>=0){pl.innerHTML='&#9989; <b>Llega antes de Nochebuena</b> &middot; '+quedan(d);}
 else if(d2>=0&&hoy>=new Date(2026,11,19)){/* 16-dic: sin rojo; hasta el 24 se sigue diciendo que no llega para Nochebuena */
-pl.innerHTML='&#128081; <b>Llega para Reyes</b> &middot; '+quedan(d2)+(hoy<=new Date(2026,11,24)?'. Para Nochebuena ya no llega':'');}
+pl.innerHTML='&#128081; <b>Llega antes de Reyes</b> &middot; '+quedan(d2)+(hoy<=new Date(2026,11,24)?'. Para Nochebuena ya no llega':'');}
 else if(d2>=0){pl.classList.add('tarde');pl.innerHTML='&#9888;&#65039; <b>No llega para Nochebuena &middot; llega para Reyes</b> &middot; '+quedan(d2)+' a tiempo';}
 else{pl.classList.add('tarde');pl.innerHTML='&#9888;&#65039; <b>Llega despu\u00e9s de Reyes</b> (entrega en '+(pl.dataset.dias||'7-15')+' d\u00edas)';}}
 else if(d>=0){pl.innerHTML=msg(d,ev,'');}
@@ -195,7 +197,7 @@ function res(){var q=sin(pega(quien,gu,eu)),nuevos=q.filter(function(x){return a
  r=lleva.concat(dif);r.forEach(function(x){vistos.push(x.s)});
  caja.innerHTML='<p class="q" tabindex="-1">'+frase+'</p>'+r.map(function(x){var n=nivel(x);
   return (x===mas[0]?'<p class="mas">Por un poco más</p>':x===dif[0]?'<p class="mas">Esto no es '+NO[gu]+', pero…</p>':'')+'<a class="sug" href="'+B+'p/'+x.s+'.html"><img src="'+B+'img/mini/'+x.s+'.jpg" alt=""><span><strong>'+h(x.n)+'</strong><span class="ll'+(n>1?' r':'')+'">'+
-  ['✅ Llega antes de Nochebuena','📄 PDF para imprimir, sin esperar envío','👑 Llega para Reyes',hoy>'2027-01-05'?'Mira en la ficha cuándo llega':'Llega después de Reyes'][n]+'</span><span class="pr">'+
+  ['✅ Llega antes de Nochebuena','📄 PDF para imprimir, sin esperar envío','👑 Llega antes de Reyes','Mira en la ficha cuándo llega'][n]+'</span><span class="pr">'+
   x.p.toFixed(2).replace('.',',')+' € <span class="ver">Ver</span></span></span></a>'}).join('')+
   '<div class="pie">'+(pocos?'<button type="button" class="otros guia">Ver la guía</button>':'<button type="button" class="otros">Enséñame otros</button>')+'<button type="button" class="sua">Empezar de nuevo</button></div>';
  caja.querySelector('.otros').onclick=pocos?function(){el.classList.remove('abierto');location.href=B+'index.html#para-'+quien;}:res;

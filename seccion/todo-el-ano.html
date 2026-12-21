@@ -52,7 +52,9 @@ document.querySelectorAll('a.card[data-l24]').forEach(function(c){var b=c.queryS
 /* 16-dic: desde el sáb 19 casi todo llega ya solo para Reyes: se dice en verde y sin triángulo, que no es un problema */
 var t=document.createElement('p'),ok=hoy<=f(c.dataset.l24),rey=hoy<=f(c.dataset.lr),fr=!ok&&rey&&hoy>=new Date(2026,11,19);
 t.className='llegatag'+(ok||fr?'':' tarde');t.style.cssText='margin:6px 0 0;font-size:12.5px;font-weight:700;color:'+(ok||fr?'#1f7a3a':'#a5361c');
-t.innerHTML=ok?'&#9989; Llega antes de Nochebuena':fr?'&#128081; Llega para Reyes':rey?'&#9888;&#65039; Llega para Reyes, no para Nochebuena':'&#9888;&#65039; Llega despu\u00e9s de Reyes';
+/* 21-dic (plan de la semana, sí de Armand): «Llega antes de Reyes» solo en lo que llega a tiempo (data-lr, comprobado producto a producto); si no llega, no se pone nada */
+if(!ok&&!rey)return;
+t.innerHTML=ok?'&#9989; Llega antes de Nochebuena':fr?'&#128081; Llega antes de Reyes':'&#9888;&#65039; Llega para Reyes, no para Nochebuena';
 b.appendChild(t);});})();
 (function(){/* 10-dic (OK de Armand por Decisiones): en «Lo más buscado», «Los favoritos» y /hoy, primero lo que llega
    antes de Nochebuena con la fecha del que mira; lo que ya solo llega para Reyes, debajo con su rótulo. No se quita nada. */
@@ -157,7 +159,7 @@ function res(){var q=sin(pega(quien,gu,eu)),nuevos=q.filter(function(x){return a
  r=lleva.concat(dif);r.forEach(function(x){vistos.push(x.s)});
  caja.innerHTML='<p class="q" tabindex="-1">'+frase+'</p>'+r.map(function(x){var n=nivel(x);
   return (x===mas[0]?'<p class="mas">Por un poco más</p>':x===dif[0]?'<p class="mas">Esto no es '+NO[gu]+', pero…</p>':'')+'<a class="sug" href="'+B+'p/'+x.s+'.html"><img src="'+B+'img/mini/'+x.s+'.jpg" alt=""><span><strong>'+h(x.n)+'</strong><span class="ll'+(n>1?' r':'')+'">'+
-  ['✅ Llega antes de Nochebuena','📄 PDF para imprimir, sin esperar envío','👑 Llega para Reyes',hoy>'2027-01-05'?'Mira en la ficha cuándo llega':'Llega después de Reyes'][n]+'</span><span class="pr">'+
+  ['✅ Llega antes de Nochebuena','📄 PDF para imprimir, sin esperar envío','👑 Llega antes de Reyes','Mira en la ficha cuándo llega'][n]+'</span><span class="pr">'+
   x.p.toFixed(2).replace('.',',')+' € <span class="ver">Ver</span></span></span></a>'}).join('')+
   '<div class="pie">'+(pocos?'<button type="button" class="otros guia">Ver la guía</button>':'<button type="button" class="otros">Enséñame otros</button>')+'<button type="button" class="sua">Empezar de nuevo</button></div>';
  caja.querySelector('.otros').onclick=pocos?function(){el.classList.remove('abierto');location.href=B+'index.html#para-'+quien;}:res;
