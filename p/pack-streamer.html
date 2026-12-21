@@ -109,7 +109,7 @@ var ev=pl.dataset.evento||'Halloween',d=dias(pl.dataset.hasta);
 if(window.CELEBRA_AVISOS&&ev=='Nochebuena'&&pl.dataset.evento2=='Reyes'){var d2=dias(pl.dataset.hasta2);
 if(d>=0){pl.innerHTML='&#9989; <b>Llega antes de Nochebuena</b> &middot; '+quedan(d);}
 else if(d2>=0&&hoy>=new Date(2026,11,19)){/* 16-dic: sin rojo; hasta el 24 se sigue diciendo que no llega para Nochebuena */
-pl.innerHTML='&#128081; <b>Llega antes de Reyes</b> &middot; '+quedan(d2)+(hoy<=new Date(2026,11,24)?'. Para Nochebuena ya no llega':'');}
+pl.innerHTML='&#128081; <b>Llega antes de Reyes</b> &middot; '+quedan(d2)+(hoy<=new Date(2026,11,24)?'. Para Nochebuena no podemos asegurarlo':'');}
 else if(d2>=0){pl.classList.add('tarde');pl.innerHTML='&#9888;&#65039; <b>No llega para Nochebuena &middot; llega para Reyes</b> &middot; '+quedan(d2)+' a tiempo';}
 else{pl.classList.add('tarde');pl.innerHTML='&#9888;&#65039; <b>Llega despu\u00e9s de Reyes</b> (entrega en '+(pl.dataset.dias||'7-15')+' d\u00edas)';}}
 else if(d>=0){pl.innerHTML=msg(d,ev,'');}
@@ -122,9 +122,24 @@ ll.innerHTML='&#128666; Si lo pides hoy, te llega <b>entre el '+a.getDate()+(a.g
 })();
 
 (function(){var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-function txt(mi,ma){var a=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),b=new Date(a);a.setDate(a.getDate()+mi);b.setDate(b.getDate()+ma);
+/* 21-dic (Decisiones): una sola fecha para el aviso de arriba, el bloque de confianza y la línea «llega».
+   Si el aviso dice que llega antes de Nochebuena, todo lo dice. Si el plazo empieza antes del 25 y acaba después,
+   no se dice «entre el 23 y el 26» (choca con «para Nochebuena no podemos asegurarlo»): se dice «como tarde el 26». */
+function fecha(h,d){var x=new Date(h);x.setDate(x.getDate()+d);return x;}
+function txt(mi,ma,est){var h=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),a=fecha(h,mi),b=fecha(h,ma);
+var n=new Date(h.getFullYear(),11,24,23);
+if(est=='tarde')return 'llega en '+mi+'-'+ma+' d\u00edas';
+if(est=='nb'&&b>n)return 'llega antes de Nochebuena';
+if(h<=n&&a<=n&&b>n)return 'llega como tarde el '+b.getDate()+' de '+M[b.getMonth()];
 return 'llega entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()];}
-document.querySelectorAll('.confia-llega').forEach(function(x){x.textContent=txt(+x.dataset.min,+x.dataset.max);});
+var pl=document.querySelector('.plazo'),lg=document.querySelector('.llega'),cl=document.querySelector('.confia-llega'),est='';
+if(pl){var tx=pl.textContent;est=/antes de Nochebuena/.test(tx)?'nb':/después de Reyes/.test(tx)?'tarde':'';}
+/* Si por los días de entrega llega el 24 como tarde, el aviso de arriba también lo dice (Decisiones: «si puede llegar el 24, no digas que no llega») */
+var dd=lg&&lg.dataset.max?lg:cl;if(pl&&dd&&est!='nb'){var h0=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),n0=new Date(h0.getFullYear(),11,24,23);
+if(h0<=n0&&fecha(h0,+dd.dataset.max)<=n0){pl.classList.remove('tarde');pl.innerHTML='&#9989; <b>Llega antes de Nochebuena</b> si lo pides hoy';est='nb';}}
+if(cl)cl.textContent=txt(+cl.dataset.min,+cl.dataset.max,est);
+if(lg&&lg.dataset.min&&/Si lo pides hoy/.test(lg.textContent)){
+lg.innerHTML='&#128666; Si lo pides hoy, te <b>'+txt(+lg.dataset.min,+lg.dataset.max,est)+'</b> &middot; env\u00edo gratis '+(lg.dataset.zona||'a la Pen\u00ednsula y Baleares');}
 var P=window.CELEBRA_PLAZOS,ll=document.getElementById('confiallega');if(!P||!ll||!window.CelebraCesta)return;
 function pinta(){var l=window.CelebraCesta.leer().filter(function(x){return P[x.slug];}),mi=0,ma=0,esp=l.length>0,dev=false,per=false;
 l.forEach(function(x){var q=P[x.slug];mi=Math.max(mi,q[0]);ma=Math.max(ma,q[1]);if(!q[2])esp=false;if(q[3])per=true;else dev=true;});
