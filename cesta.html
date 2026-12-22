@@ -176,13 +176,13 @@ function txt(mi,ma,est){var h=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T1
 var n=new Date(h.getFullYear(),11,24,23);
 if(est=='tarde')return 'llega en '+mi+'-'+ma+' d\u00edas';
 if(est=='nb'&&b>n)return 'llega antes de Nochebuena';
-if(h<=n&&a<=n&&b>n)return 'llega como tarde el '+b.getDate()+' de '+M[b.getMonth()];
+if(h.getMonth()==11&&h<=n&&a<=n&&b>n)return 'llega como tarde el '+b.getDate()+' de '+M[b.getMonth()];
 return 'llega entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()];}
 var pl=document.querySelector('.plazo'),lg=document.querySelector('.llega'),cl=document.querySelector('.confia-llega'),est='';
 if(pl){var tx=pl.textContent;est=/antes de Nochebuena/.test(tx)?'nb':/después de Reyes/.test(tx)?'tarde':'';}
 /* Si por los días de entrega llega el 24 como tarde, el aviso de arriba también lo dice (Decisiones: «si puede llegar el 24, no digas que no llega») */
 var dd=lg&&lg.dataset.max?lg:cl;if(pl&&dd&&est!='nb'){var h0=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),n0=new Date(h0.getFullYear(),11,24,23);
-if(h0<=n0&&fecha(h0,+dd.dataset.max)<=n0){pl.classList.remove('tarde');pl.innerHTML='&#9989; <b>Llega antes de Nochebuena</b> si lo pides hoy';est='nb';}}
+if(h0.getMonth()==11&&h0<=n0&&fecha(h0,+dd.dataset.max)<=n0){pl.classList.remove('tarde');pl.innerHTML='&#9989; <b>Llega antes de Nochebuena</b> si lo pides hoy';est='nb';}}
 if(cl)cl.textContent=txt(+cl.dataset.min,+cl.dataset.max,est);
 if(lg&&lg.dataset.min&&/Si lo pides hoy/.test(lg.textContent)){
 lg.innerHTML='&#128666; Si lo pides hoy, te <b>'+txt(+lg.dataset.min,+lg.dataset.max,est)+'</b> &middot; env\u00edo gratis '+(lg.dataset.zona||'a la Pen\u00ednsula y Baleares');}
