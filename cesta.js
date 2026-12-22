@@ -184,7 +184,7 @@
       }
       // 12-dic: el Worker de pagos prepara el pago con toda la cesta y se va a la página de pago de Stripe
       var boton = this, origen = "";
-      try { origen = (JSON.parse(sessionStorage.getItem("celebra_origen") || "null") || {}).r || ""; } catch (e) {}
+      /* 22-dic (AEPD): el origen ya no se guarda en el navegador */
       error.hidden = true;
       boton.disabled = true;
       boton.textContent = "Preparando el pago…";
