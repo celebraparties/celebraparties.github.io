@@ -118,7 +118,9 @@
       // Lo que ya no se vende se quita y se avisa
       var todo = leer(), l = todo.filter(function (x) { return window.CESTA_DATOS[x.slug]; });
       var quitados = todo.length - l.length;
-      if (quitados) guardar(l);
+      var uno = l.filter(function (x) { return window.CESTA_DATOS[x.slug].con_nombre && x.cantidad !== 1; });
+      uno.forEach(function (x) { x.cantidad = 1; });  // PDF con nombre: de uno en uno
+      if (quitados || uno.length) guardar(l);
       var pie = document.getElementById("cestapie"), vacia = document.getElementById("cestavacia");
       var avisoQuitados = document.getElementById("cestaquitados");
       avisoQuitados.hidden = !quitados;
@@ -131,7 +133,7 @@
         if (p.digital) hayPdf = true; else hayFisico = true;
         var ops = Object.keys(x.opciones || {}).map(function (k) { return x.opciones[k]; }).join(" · ");
         return '<div class="cestalin"><img src="' + esc(p.imagen) + '" alt=""><div class="cl"><b>' + esc(p.nombre) + "</b>" +
-          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">PDF, por correo</span>' : "") +
+          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.con_nombre ? "PDF, por correo. El nombre lo escribes al pagar" : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : "PDF, por correo") + "</span>" : "") +
           '<div class="cc"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Quitar una unidad">&minus;</button><span>' + x.cantidad +
           '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Añadir una unidad">+</button><button type="button" class="qt" data-i="' + i +
           '" data-q="1">Quitar</button></div></div><b class="sub">' + euros(sub) + "</b></div>";
@@ -180,6 +182,15 @@
       if (!pdf.hidden && !acepta.checked) {
         error.hidden = false;
         error.textContent = "Para comprar un PDF, marca la casilla de entrega inmediata.";
+        if (pdf.dataset.solo) {  // 28-dic: el aviso, pegado a la casilla, y la pantalla va hasta ella
+          error.textContent = "Te falta marcar esta casilla: sin ella no podemos enviarte el PDF ya.";
+          pdf.parentNode.insertBefore(error, pdf);
+          pdf.style.outline = "3px solid #c8102e"; pdf.style.outlineOffset = "2px";
+          acepta.setAttribute("aria-describedby", "cestaerror");
+          acepta.focus({ preventScroll: true });
+          error.scrollIntoView({ block: "center", behavior: "smooth" });
+          acepta.onchange = function () { if (acepta.checked) { pdf.style.outline = ""; error.hidden = true; } };
+        }
         return;
       }
       // 12-dic: el Worker de pagos prepara el pago con toda la cesta y se va a la página de pago de Stripe
