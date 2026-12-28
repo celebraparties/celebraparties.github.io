@@ -133,7 +133,7 @@
         if (p.digital) hayPdf = true; else hayFisico = true;
         var ops = Object.keys(x.opciones || {}).map(function (k) { return x.opciones[k]; }).join(" · ");
         return '<div class="cestalin"><img src="' + esc(p.imagen) + '" alt=""><div class="cl"><b>' + esc(p.nombre) + "</b>" +
-          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.con_nombre ? "PDF, por correo. El nombre lo escribes al pagar" : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : "PDF, por correo") + "</span>" : "") +
+          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.con_nombre ? "PDF con el nombre que escribas al pagar. Lo preparamos y te llega por correo en menos de 24 horas." : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : "PDF, por correo") + "</span>" : "") +
           '<div class="cc"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Quitar una unidad">&minus;</button><span>' + x.cantidad +
           '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Añadir una unidad">+</button><button type="button" class="qt" data-i="' + i +
           '" data-q="1">Quitar</button></div></div><b class="sub">' + euros(sub) + "</b></div>";
@@ -207,6 +207,7 @@
       };
       var dirSel = document.getElementById("dircuenta"), usaDir = !!(ben && ben.envio && dirSel && dirSel.checked && !document.getElementById("cestadir").hidden);
       var datosPago = { lineas: leer(), acepta_pdf: !pdf.hidden && acepta.checked, origen: origen };
+      if (datosPago.acepta_pdf && pdf.dataset.solo) datosPago.texto_pdf = pdf.dataset.solo;  // qué versión del texto aceptó (Legal, 28-dic)
       if (usaDir) datosPago.direccion = "cuenta";
       var cuerpo = JSON.stringify(datosPago);
       var so = null; try { so = JSON.parse(localStorage.getItem("celebra_cuenta_v2") || "null"); } catch (e) {}
