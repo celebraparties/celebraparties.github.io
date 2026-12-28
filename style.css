@@ -130,7 +130,7 @@ section[id]{scroll-margin-top:130px}
 .kit{background:var(--rojo);border:0;color:#fff}.kit .sub,.kit p{color:#ffeede}
 .promo{background:var(--crema);border-color:var(--oro);color:var(--txt)}.promo .pp .btn{color:#3a2600}
 .plazo{background:#fff3e0;color:#7a4a00}.plazo b{color:#5a3300}.plazo.tarde{background:#fde8e8;color:#8a1020}
-.gallery .main{background:#f7f3ec}.gallery.vertical .main img,.card.vertical .img img{background:#f7f3ec}.card.vertical .tag{top:auto;bottom:8px}.gallery.vertical .thumbs img{object-position:50% 0}
+.gallery .main{background:#f7f3ec}.gallery.vertical .main img,.card.vertical .img img{background:#f7f3ec}.card.vertical .tag{top:auto;bottom:8px}.card.vertical .img img{object-fit:cover;object-position:50% 0}.gallery.vertical .thumbs img{object-position:50% 0}
 .qty input{background:#fff;color:var(--txt)}.buy ul{color:var(--txt)}
 .post p,.post li{color:#333}.post strong{color:#1f1f1f}.post a[href$=".pdf"]{color:#3a2600;background:var(--oro)}
 footer{background:var(--verde);color:#e6f2ea;border-top:0}footer a{color:#fff}
