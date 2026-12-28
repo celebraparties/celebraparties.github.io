@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://js.stripe.com https://*.js.stripe.com 'sha256-MGOfM5T8X8O+OfAQOdycGAeH5HHvk9F5DecKmWsPTnY=' 'sha256-fptL/rqPh8SUHetMJ1g64k7dvSK817kLCwhFX1e693E=' 'sha256-gyV7h9tZNMAlunIJPYasMCmN8S4ZqmAjkJzP5IQs5wA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://pagos.celebraparties.com https://celebra-pagos.net https://juegos.celebraparties.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.sibforms.com https://api.stripe.com https://*.stripe.com https://*.stripe.network; frame-src https://www.youtube-nocookie.com https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://*.sibforms.com; form-action 'self' https://*.sibforms.com https://buy.stripe.com https://checkout.stripe.com; base-uri 'self'; object-src 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="es"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://js.stripe.com https://*.js.stripe.com 'sha256-PkyYukT//XlqOVEi6FRsmEEz3RUOwnVjCKsl/3WsuiY=' 'sha256-fptL/rqPh8SUHetMJ1g64k7dvSK817kLCwhFX1e693E=' 'sha256-gyV7h9tZNMAlunIJPYasMCmN8S4ZqmAjkJzP5IQs5wA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://pagos.celebraparties.com https://celebra-pagos.net https://juegos.celebraparties.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.sibforms.com https://api.stripe.com https://*.stripe.com https://*.stripe.network; frame-src https://www.youtube-nocookie.com https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://*.sibforms.com; form-action 'self' https://*.sibforms.com https://buy.stripe.com https://checkout.stripe.com; base-uri 'self'; object-src 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Juego de dados «Cierra la caja» de madera, para 4 jugadores | Celebra</title><meta name="description" content="Tira los dados y baja las fichas que sumen lo mismo: suerte y cálculo en la sobremesa. 24,90 €, ahora no está a la venta."><meta property="og:type" content="website"><meta property="og:title" content="Juego de dados «Cierra la caja» de madera, para 4 jugadores"><meta property="og:description" content="Tira los dados y baja las fichas que sumen lo mismo: suerte y cálculo en la sobremesa. 24,90 €, ahora no está a la venta."><meta property="og:image" content="https://celebraparties.com/img/juego-cierra-caja-dados-1.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="google-site-verification" content="QlVWaBrEJ9nu6akjPhwg_2ymrsauX9KLMb0OIU8nt6k" />
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="../style.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8102e"><link rel="canonical" href="https://celebraparties.com/p/juego-cierra-caja-dados.html"></head><body>
@@ -65,7 +65,7 @@ var tb=document.querySelector('.topbar');if(!tb||!tb.dataset.lim)return;
 function dia(s){var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
 var n=new Date(),hoy=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 if(hoy<=dia(tb.dataset.lim))return;
-tb.innerHTML=hoy<=dia(tb.dataset.lim2)?tb.dataset.txt2:tb.dataset.txt3;
+tb.innerHTML=hoy<=dia(tb.dataset.lim2)?tb.dataset.txt2:tb.dataset.lim3&&hoy>dia(tb.dataset.lim3)?tb.dataset.txt4:tb.dataset.txt3;
 var uh=document.getElementById('ultima-hora'),hero=document.querySelector('.hero');
 if(uh&&hero){uh.style.display='';hero.parentNode.insertBefore(uh,hero.nextSibling);
 var b=hero.querySelector('a.btn');if(b){b.href='#ultima-hora';b.textContent='\u00daltima hora: desc\u00e1rgalo hoy';}}
@@ -106,6 +106,14 @@ var ll=document.querySelector('.llega');if(ll){var M=['enero','febrero','marzo',
 var a=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),b=new Date(a);a.setDate(a.getDate()+(+ll.dataset.min));b.setDate(b.getDate()+(+ll.dataset.max));
 ll.innerHTML='&#128666; Si lo pides hoy, te llega <b>entre el '+a.getDate()+(a.getMonth()!=b.getMonth()?' de '+M[a.getMonth()]:'')+' y el '+b.getDate()+' de '+M[b.getMonth()]+'</b> &middot; env\u00edo gratis '+(ll.dataset.zona||'a la Pen\u00ednsula y Baleares');}
 })();
+window.CelebraFecha=function(l,a,b){var h=window.CELEBRA_HOY?new Date(window.CELEBRA_HOY+'T12:00:00'):new Date(),
+z=function(n){return(n<10?'0':'')+n};if(!l||l!=h.getFullYear()+'-'+z(h.getMonth()+1)+'-'+z(h.getDate()))return '';
+var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],x=a.split('-'),y=b.split('-');
+return a==b?'llega el '+ +y[2]+' de '+M[y[1]-1]:'llega entre el '+ +x[2]+(x[1]!=y[1]?' de '+M[x[1]-1]:'')+' y el '+ +y[2]+' de '+M[y[1]-1];};
+(function(){var pl=document.querySelector('.entrega .plazo');/* los días o la fecha se dicen una vez, en la línea de abajo */
+if(pl&&document.querySelector('.llegafis')){pl.innerHTML=pl.innerHTML.replace(/ \((entrega en )?\d+-\d+ días\)/,'');
+if(new Date().getMonth()==11&&new Date().getDate()>24)pl.innerHTML=pl.innerHTML.replace('para Nochebuena y Reyes','para Reyes');}
+var e=document.querySelector('.llegafis b'),d=e&&e.parentNode.dataset,s=d&&CelebraFecha(d.leido,d.ini,d.fin);if(s)e.textContent='Si lo pides hoy, '+s;})();
 
 (function(){var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 /* 21-dic (Decisiones): una sola fecha para el aviso de arriba, el bloque de confianza y la línea «llega».
@@ -127,9 +135,9 @@ if(cl)cl.textContent=txt(+cl.dataset.min,+cl.dataset.max,est);
 if(lg&&lg.dataset.min&&/Si lo pides hoy/.test(lg.textContent)){
 lg.innerHTML='&#128666; Si lo pides hoy, te <b>'+txt(+lg.dataset.min,+lg.dataset.max,est)+'</b> &middot; env\u00edo gratis '+(lg.dataset.zona||'a la Pen\u00ednsula y Baleares');}
 var P=window.CELEBRA_PLAZOS,ll=document.getElementById('confiallega');if(!P||!ll||!window.CelebraCesta)return;
-function pinta(){var l=window.CelebraCesta.leer().filter(function(x){return P[x.slug];}),mi=0,ma=0,esp=l.length>0,dev=false,per=false;
-l.forEach(function(x){var q=P[x.slug];mi=Math.max(mi,q[0]);ma=Math.max(ma,q[1]);if(!q[2])esp=false;if(q[3])per=true;else dev=true;});
-ll.hidden=!ma;if(ma)ll.innerHTML='&#128666; <span><b>Env\u00edo gratis'+(esp?' desde Espa\u00f1a':'')+'</b> &middot; '+txt(mi,ma)+'</span>';
+function pinta(){var l=window.CelebraCesta.leer().filter(function(x){return P[x.slug];}),mi=0,ma=0,esp=l.length>0,dev=false,per=false,real=true,le='',ri='',rf='';
+l.forEach(function(x){var q=P[x.slug];mi=Math.max(mi,q[0]);ma=Math.max(ma,q[1]);if(!q[2])esp=false;if(q[3])per=true;else dev=true;if(q[4]){le=q[4];if(q[5]>ri)ri=q[5];if(q[6]>rf)rf=q[6];}else real=false;});
+ll.hidden=!ma;if(ma)ll.innerHTML='&#128666; <span><b>Env\u00edo gratis'+(esp?' desde Espa\u00f1a':'')+'</b> &middot; '+(real&&CelebraFecha(le,ri,rf)||'llega en '+mi+'-'+ma+' d\u00edas')+'</span>';
 var dv=document.getElementById('confiadev');dv.hidden=!dev;dv.innerHTML='&#8617;&#65039; <span><b>14 d\u00edas para devolverlo</b>'+(per?' (salvo lo hecho a tu nombre)':' (tu derecho por ley)')+'</span>';}
 pinta();document.addEventListener('click',function(){setTimeout(pinta,0);});})();
 

@@ -190,7 +190,7 @@
       boton.textContent = "Preparando el pago…";
       var fallo = function (t) {
         error.hidden = false;
-        error.textContent = (t || "No hemos podido preparar el pago.") + " No se ha cobrado nada. Si sigue fallando, usa «Comprar ahora» en cada producto.";
+        error.textContent = (t || "No hemos podido preparar el pago.") + " No se ha cobrado nada. " + (pdf.dataset.solo && !pdf.hidden ? "Si sigue fallando, escríbenos a hola@celebraparties.com." : "Si sigue fallando, usa «Comprar ahora» en cada producto.");
         boton.disabled = false;
         boton.textContent = "Ir a pagar";
       };
