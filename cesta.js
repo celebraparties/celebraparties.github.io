@@ -4,7 +4,11 @@
   function leer() {
     try {
       var d = JSON.parse(localStorage.getItem(CLAVE) || "[]");
-      return Array.isArray(d) ? d : [];
+      if (!Array.isArray(d)) return [];
+      // 29-dic (Legal): los datos de una invitación sin pagar se quitan de este navegador a los 7 días
+      var v = d.filter(function (x) { return !x.fiesta || Date.now() - (x.t || 0) < 7 * 86400000; });
+      if (v.length !== d.length) guardar(v);
+      return v;
     } catch (e) { return []; }
   }
   function guardar(l) {
@@ -23,6 +27,18 @@
     var ok = guardar(l);
     pintarContador();
     return ok;
+  }
+  // 29-dic: invitación de cumpleaños. Cada una lleva sus datos, así que nunca se junta con otra.
+  function anadirFiesta(slug, fiesta) {
+    var l = leer(), igual = l.some(function (x) { return x.slug === slug && mismas(x.fiesta, fiesta); });
+    if (!igual) l.push({ slug: slug, cantidad: 1, opciones: {}, fiesta: fiesta, t: Date.now() });
+    var ok = guardar(l);
+    pintarContador();
+    return ok;
+  }
+  function diaLargo(f) {
+    var t = new Date(f + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
   // 13-dic: el servicio de pagos principal está en Cloudflare, que Movistar bloquea en horario de LaLiga.
   // Si no contesta en 6 s (o falla la red), se usa el de respaldo en Netlify. Un error de la cesta (400) no cambia de servicio.
@@ -75,6 +91,30 @@
     });
   }
 
+  // Ficha de la invitación de cumpleaños: tema y datos de la fiesta
+  var fForm = document.getElementById("fiestaform");
+  if (fForm) {
+    var hoy = new Date(), dos = function (n) { return (n < 10 ? "0" : "") + n; };
+    fForm.elements.fecha.min = hoy.getFullYear() + "-" + dos(hoy.getMonth() + 1) + "-" + dos(hoy.getDate());
+    fForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var c = fForm.elements, aviso = document.getElementById("cestaaviso"), limpio = function (k) { return c[k].value.replace(/\s+/g, " ").trim(); };
+      var mal = function (k, t) { aviso.hidden = false; aviso.className = "cestaaviso mal"; aviso.textContent = t; (c[k].focus ? c[k] : c[k][0]).focus(); };
+      var tema = fForm.querySelector("input[name=tema]:checked");
+      if (!tema) return mal("tema", "Elige el tema de la invitación.");
+      if (!limpio("nombre")) return mal("nombre", "Escribe el nombre de quien cumple.");
+      if (/\s(y|e)\s|[,;&+\/]|\d/i.test(limpio("nombre"))) return mal("nombre", "La invitación es para un solo nombre, sin números. Si cumplen dos, escríbenos a hola@celebraparties.com.");
+      if (!/^[1-9]\d?$/.test(limpio("edad"))) return mal("edad", "Escribe la edad que cumple, del 1 al 99.");
+      if (!c.fecha.value) return mal("fecha", "Elige el día de la fiesta.");
+      if (c.fecha.value < c.fecha.min) return mal("fecha", "Ese día ya ha pasado.");
+      if (!c.hora.value) return mal("hora", "Elige la hora de la fiesta.");
+      if (!limpio("lugar")) return mal("lugar", "Escribe el lugar de la fiesta.");
+      var datos = { nombre: limpio("nombre"), edad: limpio("edad"), fecha: c.fecha.value, hora: c.hora.value.slice(0, 5), lugar: limpio("lugar"), confirma: limpio("confirma") };
+      if (anadirFiesta(tema.value, datos)) location.href = fForm.dataset.base + "cesta.html";
+      else { aviso.hidden = false; aviso.className = "cestaaviso mal"; aviso.textContent = "Este navegador no deja guardar la cesta. Escríbenos a hola@celebraparties.com."; }
+    });
+  }
+
   // 21-dic (Armand: «hemos de conseguir que esa gente que mira de comprar, compre»): con la sesión iniciada,
   // «Comprar ahora» pasa por la cesta, donde el correo y la dirección de la cuenta ya van puestos. Sin sesión, sigue igual.
   var compra = document.getElementById("buy");
@@ -106,7 +146,7 @@
   if (caja && window.CESTA_DATOS) {
     // Para la prueba sin botones: cesta.html?anadir=<producto>, solo si no tiene opciones que elegir
     var pedir = new URLSearchParams(location.search).get("anadir");
-    if (pedir && Object.prototype.hasOwnProperty.call(window.CESTA_DATOS, pedir) && !window.CESTA_DATOS[pedir].opciones.length) {
+    if (pedir && Object.prototype.hasOwnProperty.call(window.CESTA_DATOS, pedir) && !window.CESTA_DATOS[pedir].opciones.length && !window.CESTA_DATOS[pedir].fiesta) {
       anadir(pedir, 1, {});
       history.replaceState(null, "", "cesta.html");
     }
@@ -116,9 +156,9 @@
     var ben = null, conCuenta = document.getElementById("cestacuenta");
     var pintar = function () {
       // Lo que ya no se vende se quita y se avisa
-      var todo = leer(), l = todo.filter(function (x) { return window.CESTA_DATOS[x.slug]; });
+      var todo = leer(), l = todo.filter(function (x) { var p = window.CESTA_DATOS[x.slug]; return p && (!p.fiesta || x.fiesta); });
       var quitados = todo.length - l.length;
-      var uno = l.filter(function (x) { return window.CESTA_DATOS[x.slug].con_nombre && x.cantidad !== 1; });
+      var uno = l.filter(function (x) { return (window.CESTA_DATOS[x.slug].con_nombre || window.CESTA_DATOS[x.slug].fiesta) && x.cantidad !== 1; });
       uno.forEach(function (x) { x.cantidad = 1; });  // PDF con nombre: de uno en uno
       if (quitados || uno.length) guardar(l);
       var pie = document.getElementById("cestapie"), vacia = document.getElementById("cestavacia");
@@ -132,8 +172,9 @@
         total += sub;
         if (p.digital) hayPdf = true; else hayFisico = true;
         var ops = Object.keys(x.opciones || {}).map(function (k) { return x.opciones[k]; }).join(" · ");
+        if (p.fiesta) ops = x.fiesta.nombre + ", " + x.fiesta.edad + " · " + diaLargo(x.fiesta.fecha) + ", " + x.fiesta.hora + " · " + x.fiesta.lugar + (x.fiesta.confirma ? " · Confirma a: " + x.fiesta.confirma : "");
         return '<div class="cestalin"><img src="' + esc(p.imagen) + '" alt=""><div class="cl"><b>' + esc(p.nombre) + "</b>" +
-          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.con_nombre ? "PDF con el nombre que escribas al pagar. Lo preparamos y te llega por correo en menos de 24 horas." : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : "PDF, por correo") + "</span>" : "") +
+          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.fiesta ? "PDF e imagen para WhatsApp con estos datos. Te llegan por correo en menos de 24 horas." : p.con_nombre ? "PDF con el nombre que escribas al pagar. Lo preparamos y te llega por correo en menos de 24 horas." : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : "PDF, por correo") + "</span>" : "") +
           '<div class="cc"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Quitar una unidad">&minus;</button><span>' + x.cantidad +
           '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Añadir una unidad">+</button><button type="button" class="qt" data-i="' + i +
           '" data-q="1">Quitar</button></div></div><b class="sub">' + euros(sub) + "</b></div>";
