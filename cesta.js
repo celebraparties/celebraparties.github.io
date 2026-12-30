@@ -96,6 +96,9 @@
   if (fForm) {
     var hoy = new Date(), dos = function (n) { return (n < 10 ? "0" : "") + n; };
     fForm.elements.fecha.min = hoy.getFullYear() + "-" + dos(hoy.getMonth() + 1) + "-" + dos(hoy.getDate());
+    // El globo de Lázaro tapaba el botón: al empezar a rellenar se va y no vuelve (si volviera, se quedaría con el toque)
+    fForm.addEventListener("focusin", function () { var g = document.getElementById("fun"); if (g) g.style.display = "none"; });
+    fForm.addEventListener("input", function () { document.getElementById("cestaaviso").hidden = true; });
     fForm.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var c = fForm.elements, aviso = document.getElementById("cestaaviso"), limpio = function (k) { return c[k].value.replace(/\s+/g, " ").trim(); };
@@ -153,6 +156,7 @@
     var euros = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
     var esc = function (t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
     // 15-dic: con la sesión iniciada, el servidor dice qué descuento toca, el correo y la dirección guardada (ben)
+    var directos = {}, avisoNormal = "";  // 29-dic: lo que solo se compra con «Comprar ahora» sale de la cesta diciendo por qué
     var ben = null, conCuenta = document.getElementById("cestacuenta");
     var pintar = function () {
       // Lo que ya no se vende se quita y se avisa
@@ -160,10 +164,16 @@
       var quitados = todo.length - l.length;
       var uno = l.filter(function (x) { return (window.CESTA_DATOS[x.slug].con_nombre || window.CESTA_DATOS[x.slug].fiesta) && x.cantidad !== 1; });
       uno.forEach(function (x) { x.cantidad = 1; });  // PDF con nombre: de uno en uno
-      if (quitados || uno.length) guardar(l);
+      if (l.length !== todo.length || uno.length) guardar(l);
       var pie = document.getElementById("cestapie"), vacia = document.getElementById("cestavacia");
       var avisoQuitados = document.getElementById("cestaquitados");
-      avisoQuitados.hidden = !quitados;
+      avisoNormal = avisoNormal || avisoQuitados.innerHTML;
+      todo.forEach(function (x) { if (window.CESTA_FUERA && window.CESTA_FUERA[x.slug]) { directos[x.slug] = window.CESTA_FUERA[x.slug]; quitados--; } });
+      var dir = Object.keys(directos).map(function (s) {
+        return "Hemos quitado de la cesta «" + esc(directos[s].nombre) + "». " + esc(directos[s].motivo) + '<br><a class="btn" style="margin:10px 0 4px" href="p/' + encodeURIComponent(s) + '.html">Ir a «Comprar ahora»</a>';
+      }).join("<br>");
+      if (quitados || dir) avisoQuitados.innerHTML = (quitados ? avisoNormal + "<br>" : "") + dir;
+      avisoQuitados.hidden = !quitados && !dir;
       vacia.hidden = l.length > 0;
       pie.hidden = l.length === 0;
       var total = 0, hayPdf = false, hayFisico = false;
@@ -171,12 +181,13 @@
         var p = window.CESTA_DATOS[x.slug], sub = p.precio_cent * x.cantidad;
         total += sub;
         if (p.digital) hayPdf = true; else hayFisico = true;
+        var tx = window.CelebraTexto || function (t) { return t; };  // 29-dic: días en que se tarda más (plazo_extra.js)
         var ops = Object.keys(x.opciones || {}).map(function (k) { return x.opciones[k]; }).join(" · ");
         if (p.fiesta) ops = x.fiesta.nombre + ", " + x.fiesta.edad + " · " + diaLargo(x.fiesta.fecha) + ", " + x.fiesta.hora + " · " + x.fiesta.lugar + (x.fiesta.confirma ? " · Confirma a: " + x.fiesta.confirma : "");
-        return '<div class="cestalin"><img src="' + esc(p.imagen) + '" alt=""><div class="cl"><b>' + esc(p.nombre) + "</b>" +
-          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.fiesta ? "PDF e imagen para WhatsApp con estos datos. Te llegan por correo en menos de 24 horas." : p.con_nombre ? "PDF con el nombre que escribas al pagar. Lo preparamos y te llega por correo en menos de 24 horas." : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : "PDF, por correo") + "</span>" : "") +
-          '<div class="cc"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Quitar una unidad">&minus;</button><span>' + x.cantidad +
-          '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Añadir una unidad">+</button><button type="button" class="qt" data-i="' + i +
+        return '<div class="cestalin"><img src="' + esc(p.imagen) + '" alt=""' + (p.fiesta ? ' style="object-position:50% 8%"' : "") + '><div class="cl"><b>' + esc(p.nombre) + "</b>" +
+          (ops ? '<span class="op">' + esc(ops) + "</span>" : "") + (p.digital ? '<span class="op">' + (p.fiesta ? tx("PDF e imagen para WhatsApp con estos datos. Te llegan por correo en menos de 24 horas.") : p.con_nombre ? tx("PDF con el nombre que escribas al pagar. Lo preparamos y te llega por correo en menos de 24 horas.") : document.getElementById("cestapdf").dataset.solo ? "PDF: lo descargas al terminar el pago" : window.CELEBRA_EXTRA ? "PDF, por correo " + CELEBRA_EXTRA.pdf + ". ¿Lo quieres ya? Con «Comprar ahora» en su ficha lo descargas al pagar" : "PDF, por correo") + "</span>" : "") +
+          '<div class="cc">' + (p.fiesta || p.con_nombre ? "" : '<button type="button" data-i="' + i + '" data-d="-1" aria-label="Quitar una unidad">&minus;</button><span>' + x.cantidad +
+          '</span><button type="button" data-i="' + i + '" data-d="1" aria-label="Añadir una unidad">+</button>') + '<button type="button" class="qt" data-i="' + i +
           '" data-q="1">Quitar</button></div></div><b class="sub">' + euros(sub) + "</b></div>";
       }).join("");
       // 13-dic: socio fundador con la sesión iniciada -> el 10 % se ve aquí antes de pagar (y el servidor lo pone en Stripe)

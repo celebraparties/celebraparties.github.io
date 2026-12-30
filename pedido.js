@@ -22,7 +22,7 @@
           a.textContent = "Descargar: " + x.nombre; a.style.cssText = "display:block;text-align:center"; p.appendChild(a); z.appendChild(p);
         });
         (q.por_correo || []).forEach(function (n) {
-          var p = document.createElement("p"); p.textContent = "«" + n + "»: te llega por correo en menos de 24 horas."; z.appendChild(p);
+          var p = document.createElement("p"); p.textContent = (window.CelebraTexto || String)("«" + n + "»: te llega por correo en menos de 24 horas."); z.appendChild(p);
         });
         z.hidden = false;
         var v = document.getElementById("pedvolver"); if (v && (q.listas || []).length) { v.classList.add("sec"); v.style.borderColor = "currentColor"; }  // «Descargar» manda
