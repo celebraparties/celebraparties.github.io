@@ -47,7 +47,7 @@
   checkout.createContactDetailsElement().mount("#pagocontacto");
   if (hayFisico) {
     document.getElementById("pagoenvio").hidden = false;
-    var cond = document.getElementById("pagocond"); if (cond) cond.hidden = false;
+    var cond = document.querySelector("#pagocond .condenvio"); if (cond) cond.hidden = false;
     checkout.createShippingAddressElement().mount("#pagodireccion");
   }
   checkout.createPaymentElement().mount("#pagotarjeta");

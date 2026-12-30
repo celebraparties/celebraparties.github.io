@@ -213,7 +213,7 @@
       document.getElementById("cestatotal").textContent = euros(total - dto);
       document.getElementById("cestapdf").hidden = !hayPdf;
       document.getElementById("cestaenvio").hidden = !hayFisico;
-      var cond = document.getElementById("cestacond"); if (cond) cond.hidden = !hayFisico;  // 30-dic (Legal): solo con algo con envío
+      var cond = document.querySelector("#cestacond .condenvio"); if (cond) cond.hidden = !hayFisico;  // 30-dic (Legal): solo con algo con envío
       pintarContador();
     };
     caja.addEventListener("click", function (ev) {
