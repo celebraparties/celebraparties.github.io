@@ -28,6 +28,15 @@
     pintarContador();
     return ok;
   }
+  // 30-dic: «Comprar ahora» otra vez con lo mismo (al volver del pago) no suma otra unidad
+  function poner(slug, cantidad, opciones) {
+    var l = leer(), hallada = l.filter(function (x) { return x.slug === slug && mismas(x.opciones, opciones); })[0];
+    if (!hallada) return anadir(slug, cantidad, opciones);
+    hallada.cantidad = Math.min(MAX_UNIDADES, Math.max(hallada.cantidad, cantidad));
+    var ok = guardar(l);
+    pintarContador();
+    return ok;
+  }
   // 29-dic: invitación de cumpleaños. Cada una lleva sus datos, así que nunca se junta con otra.
   function anadirFiesta(slug, fiesta) {
     var l = leer(), igual = l.some(function (x) { return x.slug === slug && mismas(x.fiesta, fiesta); });
@@ -81,7 +90,7 @@
         return;
       }
       var q = document.getElementById("qty"), cant = Math.max(1, Math.min(MAX_UNIDADES, parseInt(q && q.value, 10) || 1));
-      if (anadir(boton.dataset.slug, cant, opciones)) {
+      if ((boton.dataset.comprar ? poner : anadir)(boton.dataset.slug, cant, opciones)) {
         aviso.className = "cestaaviso bien";
         aviso.innerHTML = 'Añadido. <a href="' + boton.dataset.base + 'cesta.html">Ver la cesta</a>';
       } else {
@@ -139,7 +148,7 @@
         return;
       }
       var q = document.getElementById("qty"), cant = Math.max(1, Math.min(MAX_UNIDADES, parseInt(q && q.value, 10) || 1));
-      if (anadir(boton.dataset.slug, cant, opciones)) location.href = boton.dataset.base + "cesta.html";
+      if (poner(boton.dataset.slug, cant, opciones)) location.href = boton.dataset.base + "cesta.html";
       else location.href = compra.dataset.link + (compra.dataset.link.indexOf("?") > 0 ? "&" : "?") + "quantity=" + cant;
     }, true);
   }
@@ -280,6 +289,14 @@
             location.href = d.url;
           });
         }).catch(function (e) { fallo(e && e.message && !/fetch|JSON|network|abort|tiempo/i.test(e.message) ? e.message : ""); });
+    });
+    // 30-dic: Safari (iPhone) y otros, al volver atrás desde el pago, enseñan la cesta tal como se quedó: el botón seguía
+    // bloqueado en «Preparando el pago…» y no se podía volver a pagar.
+    window.addEventListener("pageshow", function (ev) {
+      if (!ev.persisted) return;
+      var b = document.getElementById("cestapagar");
+      b.disabled = false; b.textContent = "Ir a pagar";
+      pintar();
     });
     pintar();
     if (conCuenta) {

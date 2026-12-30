@@ -9,8 +9,12 @@
   var euros = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
   var fecha = function (s) { return new Date(s * 1000).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }); };
   var sesion = function () { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { return null; } };
-  var guardar = function (d) { localStorage.setItem(CLAVE, JSON.stringify({ token: d.token, nombre: d.nombre, fundador: !!d.fundador, dto: !!d.dto })); };
-  var salir = function () { localStorage.removeItem(CLAVE); };
+  var guardar = function (d) {
+    try { localStorage.setItem(CLAVE, JSON.stringify({ token: d.token, nombre: d.nombre, fundador: !!d.fundador, dto: !!d.dto })); return true; } catch (e) { return false; }
+  };
+  var salir = function () { try { localStorage.removeItem(CLAVE); } catch (e) {} };
+  // 30-dic: con las cookies bloqueadas no se puede guardar la sesión; antes no pasaba nada al pulsar y no se decía por qué
+  var SINGUARDAR = "Tu navegador no deja guardar la sesión. Permite las cookies de celebraparties.com en los ajustes y vuelve a entrar. También puedes comprar sin cuenta.";
   var nombreCorto = function (n) { return String(n || "").split(" ")[0]; };
   var api = function (ruta, metodo, cuerpo) {
     var cab = { "Content-Type": "application/json" }, s = sesion();
@@ -78,7 +82,7 @@
       var b = ev.target.closest("[data-link]"), s = sesion();
       if (!b || !s || !(s.fundador || s.dto)) return;
       ev.preventDefault(); ev.stopImmediatePropagation();
-      add.click();
+      add.dataset.comprar = "1"; add.click(); delete add.dataset.comprar;
       var aviso = $("cestaaviso");
       if (aviso && /bien/.test(aviso.className)) location.href = add.dataset.base + "cesta.html";
       else if (aviso) aviso.scrollIntoView({ block: "center" });
@@ -110,7 +114,7 @@
           $("altaentrar").hidden = !d.ya_existe;
           return;
         }
-        guardar(d);
+        if (!guardar(d)) { error("altaerr", "Tu cuenta ya está creada. " + SINGUARDAR); return; }
         alta.hidden = true;
         $("altahecho").hidden = false;
         cabecera();
@@ -296,7 +300,8 @@
     error("entrarerr");
     return api("entrar", "POST", { correo: $("entcorreo").value, clave: $("entclave").value }).then(function (d) {
       if (d._estado !== 200) { error("entrarerr", d.error || "No hemos podido entrar."); return; }
-      guardar(d); location.hash = ""; location.reload();
+      if (!guardar(d)) { error("entrarerr", SINGUARDAR); return; }
+      location.hash = ""; location.reload();
     });
   });
   $("irolvido").onclick = function () { error("olvidoerr"); $("olvidook").hidden = true; $("olvcorreo").value = $("entcorreo").value; ver("volvido"); };
@@ -314,7 +319,8 @@
     if ($("nueva1").value !== $("nueva2").value) { error("nuevaerr", "Las dos contraseñas no coinciden."); return Promise.resolve(); }
     return api("nueva-clave", "POST", { token: $("nuevaform").dataset.token, clave: $("nueva1").value }).then(function (d) {
       if (d._estado !== 200) { error("nuevaerr", d.error || "No hemos podido cambiarla."); return; }
-      guardar(d); history.replaceState(null, "", location.pathname); location.reload();
+      if (!guardar(d)) { error("nuevaerr", "Contraseña cambiada. " + SINGUARDAR); return; }
+      history.replaceState(null, "", location.pathname); location.reload();
     });
   });
   enviar($("datosform"), function () {
