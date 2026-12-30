@@ -85,6 +85,17 @@
     }, true);
   }
 
+  // 30-dic (Legal): los botones «Comprar · 18,90 €» de las listas iban directos al pago, sin el descuento de la cuenta.
+  // Con sesión y descuento, abren la ficha, donde «Comprar ahora» pasa por la cesta. Sin sesión, siguen igual.
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[href]"), s = sesion();
+    if (!a || !s || !(s.fundador || s.dto) || /\/p\//.test(location.pathname)) return;
+    var m = /^((?:\.\.\/)*)ir\/([a-z0-9-]+)\//.exec(a.getAttribute("href"));
+    if (!m) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    location.href = m[1] + "p/" + m[2] + ".html";
+  }, true);
+
   // ---------- club.html: crear la cuenta ----------
   var alta = $("altaform");
   if (alta) {
